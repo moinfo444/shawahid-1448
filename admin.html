@@ -7,291 +7,1650 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <style>
+/* =====================================================================
+   منصة سجل شواهد التقويم لمدرسة الثانوية الثانية بعفيف
+   تصميم مستوحى من قالب بطاقة التقويم: شريط جانبي كحلي أنيق + مساحة عمل فاتحة
+   متوافق تلقائياً مع الجوال والتابلت وسطح المكتب (بدون اختيار يدوي)
+   ===================================================================== */
+
+:root {
+  --sidebar-bg: #132535;
+  --sidebar-bg-2: #193146;
+  --sidebar-line: rgba(255, 255, 255, 0.08);
+  --sidebar-text: #DCE7EF;
+  --sidebar-muted: #8FA7B8;
+
+  --bg: #F4F8F9;
+  --bg-soft: #EBF2F4;
+  --surface: #FFFFFF;
+  --ink: #132535;
+  --ink-2: #2C4356;
+  --muted: #60788A;
+  --line: #DCE6EB;
+
+  --teal: #117A83;
+  --teal-dark: #0D5D66;
+  --teal-soft: #E4F3F4;
+  --sage: #2D7D5B;
+  --sage-soft: #E6F4EC;
+  --amber: #96631B;
+  --amber-soft: #FBF3E4;
+  --danger: #A6332D;
+  --danger-soft: #FCECEB;
+
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 2px 10px rgba(19, 37, 53, 0.04);
+  --shadow: 0 10px 28px rgba(19, 37, 53, 0.07);
+  --sidebar-w: 276px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: "Readex Pro", "IBM Plex Sans Arabic", sans-serif;
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+a {
+  color: var(--teal-dark);
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ---------- الهيكل الرئيسي (App Shell) ---------- */
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+}
+
+/* ---------- الشريط الجانبي الكحلي (RTL Right Sidebar) ---------- */
+.sidebar {
+  background: linear-gradient(180deg, var(--sidebar-bg) 0%, #0E1D2B 100%);
+  color: var(--sidebar-text);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  border-left: 1px solid var(--sidebar-line);
+  z-index: 50;
+}
+
+.sb-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 12px;
+  border-bottom: 1px solid var(--sidebar-line);
+}
+
+.sb-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #21B8C2 0%, #117A83 100%);
+  box-shadow: 0 6px 18px rgba(33, 184, 194, 0.35);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-family: "Readex Pro", sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.sb-brand-sub {
+  font-size: 11.5px;
+  color: var(--sidebar-muted);
+}
+
+.sb-brand-title {
+  font-family: "Readex Pro", sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.35;
+}
+
+.sb-status-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.sb-status-label {
+  font-size: 11.5px;
+  color: var(--sidebar-muted);
+  margin-bottom: 4px;
+}
+
+.sb-status-value {
+  font-family: "Readex Pro", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.sb-status-meta {
+  font-size: 11.5px;
+  color: #9CC2CF;
+  margin-top: 3px;
+}
+
+.sb-group-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sidebar-muted);
+  padding: 0 10px;
+  margin-bottom: 6px;
+}
+
+.sb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sb-link {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--sidebar-text);
+  padding: 11px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: right;
+  text-decoration: none;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.sb-link:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  text-decoration: none;
+}
+
+.sb-link.active {
+  background: linear-gradient(90deg, rgba(17, 122, 131, 0.92) 0%, rgba(16, 86, 98, 0.95) 100%);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(17, 122, 131, 0.28);
+}
+
+.sb-link-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sb-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: #4ED2DA;
+  flex-shrink: 0;
+}
+
+.sb-count {
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.sb-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--sidebar-line);
+  font-size: 12px;
+  color: var(--sidebar-muted);
+  line-height: 1.5;
+}
+
+.sb-close-btn {
+  display: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-radius: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+  margin-right: auto;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 29, 43, 0.52);
+  backdrop-filter: blur(2px);
+  z-index: 45;
+}
+
+.sidebar-backdrop.open {
+  display: block;
+}
+
+/* ---------- مساحة العمل الفاتحة ---------- */
+.workspace {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.top-action-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.bar-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mobile-menu-btn {
+  display: none;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.bar-eyebrow {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.bar-title {
+  font-family: "Readex Pro", sans-serif;
+  font-size: clamp(16px, 1.8vw, 20px);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.status-chip {
+  font-size: 12.5px;
+  color: var(--sage);
+  background: var(--sage-soft);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- محتوى الصفحة ---------- */
+.page-body {
+  padding: 22px 28px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- شريط المشاركة ---------- */
+.share-bar {
+  background: #F9FCFC;
+  border: 1px solid #C9E5E7;
+  border-radius: 999px;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.share-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-left: 4px;
+}
+
+.share-pill {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.share-pill:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.share-wa { background: #1E9E5A; }
+.share-x  { background: #14171A; }
+.share-tg { background: #1E88C7; }
+.share-cp { background: #5B6B7C; }
+
+/* ---------- الأزرار العامة ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:hover { text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(17, 122, 131, 0.22);
+}
+
+.btn-primary:hover { filter: brightness(1.05); }
+
+.btn-soft {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.btn-soft:hover { background: var(--bg-soft); }
+
+.btn-sage {
+  background: var(--sage);
+  color: #fff;
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: rgba(166, 51, 45, 0.2);
+}
+
+.btn-sm {
+  padding: 6px 13px;
+  font-size: 12.5px;
+}
+
+/* ---------- شريط الحالة ---------- */
+.status-banner {
+  background: var(--amber-soft);
+  border: 1px solid rgba(150, 99, 27, 0.25);
+  color: var(--amber);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.status-banner.success {
+  background: var(--sage-soft);
+  border-color: rgba(45, 125, 91, 0.25);
+  color: #1F5B41;
+}
+
+.status-banner.error {
+  background: var(--danger-soft);
+  border-color: rgba(166, 51, 45, 0.25);
+  color: var(--danger);
+}
+
+/* ---------- تخطيط الهيرو والإحصائيات ---------- */
+.intro-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.intro-copy {
+  max-width: 64ch;
+}
+
+.intro-eyebrow {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--teal);
+  margin-bottom: 4px;
+}
+
+.intro-copy h1 {
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.intro-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.kpi-pills {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  min-width: 112px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-val {
+  font-family: "Readex Pro", sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.kpi-lbl {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ---------- شبكة البطاقتين (المحتوى + المسار المختصر مثل القالب) ---------- */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 20px;
+  align-items: start;
+}
+
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.card-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--teal);
+  margin-bottom: 2px;
+}
+
+.card-head h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.card-head p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* خطوات مسار العمل (مثل يسار القالب في الصورة) */
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--bg-soft);
+}
+
+.step-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.step-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-family: "Readex Pro", sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.step-title {
+  font-family: "Readex Pro", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.step-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ---------- الفلاتر ---------- */
+.quick-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.chip {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.chip.active {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(17, 122, 131, 0.1);
+}
+
+.results-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- الأقسام الرئيسية القابلة للطي وبطاقات ملفات القواعد ---------- */
+.grouped-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.group-details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.group-summary {
+  list-style: none;
+  padding: 14px 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #F9FCFC;
+  border-bottom: 1px solid transparent;
+  user-select: none;
+}
+
+.group-details[open] > .group-summary {
+  border-bottom-color: var(--line);
+}
+
+.group-summary::-webkit-details-marker {
+  display: none;
+}
+
+.group-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.group-accent {
+  width: 5px;
+  height: 26px;
+  border-radius: 99px;
+  flex-shrink: 0;
+}
+
+.group-title {
+  font-family: "Readex Pro", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.group-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.group-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.domain-count {
+  font-family: "Readex Pro", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--teal-dark);
+  background: var(--teal-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.group-chevron {
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+
+.group-details[open] .group-chevron {
+  transform: rotate(180deg);
+}
+
+.group-body {
+  padding: 16px;
+  background: var(--bg);
+}
+
+.evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.evidence-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.evidence-card:hover {
+  border-color: #9CC6CA;
+  box-shadow: var(--shadow);
+}
+
+.card-badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.badge-pdf { background: #FCECEB; color: #962E28; }
+.badge-image { background: #E4F3F4; color: #0D5D66; }
+.badge-word { background: #E8F0FA; color: #1D457C; }
+.badge-video { background: #F2ECFA; color: #54327A; }
+.badge-link { background: #E6F4EC; color: #1F5B41; }
+.badge-domain { background: var(--bg-soft); color: var(--ink-2); }
+
+.evidence-card h3 {
+  font-size: 15.5px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+.evidence-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  flex-grow: 1;
+}
+
+.evidence-section-label {
+  font-size: 12px;
+  color: var(--teal-dark);
+  font-weight: 600;
+}
+
+.card-meta-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.meta-pill {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+.evidence-footer {
+  border-top: 1px solid var(--bg-soft);
+  padding-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.author-name {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  background: var(--surface);
+}
+
+/* ---------- نافذة المعاينة ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(19, 37, 53, 0.56);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal-backdrop.open { display: flex; }
+
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  width: min(100%, 860px);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(19, 37, 53, 0.24);
+}
+
+.modal-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.preview-frame {
+  width: 100%;
+  height: 440px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+}
+
+.preview-img {
+  max-width: 100%;
+  max-height: 460px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  object-fit: contain;
+  margin-inline: auto;
+  display: block;
+}
+
+.modal-foot {
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- لوحة الإدارة ---------- */
+.auth-card {
+  max-width: 440px;
+  margin: 48px auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow);
+}
+
+.auth-card h1 { font-size: 22px; margin-bottom: 8px; }
+.auth-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel h2 { font-size: 17.5px; margin-bottom: 14px; }
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.upload-zone {
+  border: 1.5px dashed #8BB8BD;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.upload-zone:hover {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.upload-zone input[type="file"] { display: none; }
+.upload-hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+.progress-wrap {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  display: none;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--teal);
+  transition: width 0.2s ease;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+table.admin-table th {
+  text-align: right;
+  font-family: "Readex Pro", sans-serif;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 10px 10px;
+  border-bottom: 2px solid var(--line);
+  white-space: nowrap;
+}
+
+table.admin-table td {
+  padding: 11px 10px;
+  border-bottom: 1px solid var(--bg-soft);
+  vertical-align: middle;
+}
+
+.row-actions { display: flex; gap: 6px; }
+
+.footer {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding: 18px 28px;
+  color: var(--muted);
+  font-size: 13px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hidden { display: none !important; }
+
+/* =====================================================================
+   التجاوب التلقائي الكامل: كمبيوتر ← تابلت ← جوال (بدون اختيار يدوي)
+   ===================================================================== */
+@media (max-width: 1140px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(86vw, 300px);
+    height: 100vh;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    box-shadow: -12px 0 36px rgba(14, 29, 43, 0.35);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .mobile-menu-btn,
+  .sb-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .top-action-bar,
+  .page-body,
+  .footer {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 680px) {
+  .evidence-grid,
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+  .share-bar {
+    border-radius: var(--radius);
+    justify-content: flex-start;
+  }
+  .kpi-card {
+    flex: 1 1 calc(50% - 6px);
+  }
+}
+
+@media print {
+  .sidebar, .sidebar-backdrop, .top-action-bar, .share-bar, .filter-grid, .quick-chips, .mobile-menu-btn {
+    display: none !important;
+  }
+  .app-shell { display: block; }
+  .group-details { break-inside: avoid; }
+}
+
+
+/* ===== ترقية نافذة معاينة الملف ولوحة الإدارة ===== */
+.modal-backdrop {
+  backdrop-filter: blur(4px);
+}
+.modal-box {
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(10, 22, 34, 0.28);
+  border: 1px solid rgba(19, 37, 53, 0.1);
+}
+.modal-head {
+  background: #F8FBFC;
+  border-bottom: 1px solid var(--border, #E2EAEB);
+  padding: 16px 20px;
+}
+.modal-foot {
+  background: #F8FBFC;
+  border-top: 1px solid var(--border, #E2EAEB);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.modal-foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.modal-close-x {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #DCE5E7);
+  background: #fff;
+  color: var(--ink-2, #253847);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.modal-close-x:hover {
+  background: #FEE2E2;
+  color: #B91C1C;
+  border-color: #FECACA;
+}
+.preview-link-box {
+  background: #F3F8F9;
+  border: 1px dashed #B9D4D8;
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+}
+.preview-link-box strong {
+  display: block;
+  color: #132535;
+  margin-bottom: 6px;
+  font-size: 14.5px;
+}
+.preview-link-box p {
+  margin: 0;
+  color: #546978;
+  font-size: 13px;
+}
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--border, #E2EAEB);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(15, 35, 50, 0.04);
+}
+.panel {
+  border-radius: 16px;
+  border: 1px solid var(--border, #E2EAEB);
+  box-shadow: 0 2px 10px rgba(15, 35, 50, 0.04);
+}
+.auth-card {
+  max-width: 460px;
+  margin: 28px auto;
+  border-radius: 20px;
+  border: 1px solid var(--border, #E2EAEB);
+  box-shadow: 0 10px 30px rgba(15, 35, 50, 0.07);
+}
+.btn-download {
+  background: linear-gradient(135deg, #117A83, #0D5D66);
+  color: #fff;
+  border: none;
+}
+.btn-download:hover {
+  filter: brightness(1.06);
+}
+@media (max-width: 640px) {
+  .modal-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .modal-foot-actions {
+    width: 100%;
+  }
+  .modal-foot-actions .btn,
+  .modal-foot-actions a {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+  </style>
 </head>
 <body>
-  <div class="workspace" style="min-height:100vh;">
-    <header class="top-action-bar">
-      <div class="bar-title-group">
-        <div>
-          <div class="bar-eyebrow">لوحة الإدارة الكاملة · الثانوية الثانية بعفيف</div>
-          <div class="bar-title">منصة سجل شواهد التقويم لمدرسة الثانوية الثانية بعفيف</div>
-        </div>
-      </div>
-      <div class="bar-actions">
-        <a class="btn btn-primary btn-sm" href="index.html">العودة للمنصة</a>
-        <button type="button" class="btn btn-danger btn-sm hidden" id="logoutBtn">تسجيل الخروج</button>
-      </div>
-    </header>
-    <main class="page-body">
-    <div id="adminBanner" class="status-banner hidden" role="status"></div>
+  <div class="sidebar-backdrop" id="adminSidebarBackdrop"></div>
 
-    <!-- شاشة تسجيل الدخول باسم المستخدم وكلمة المرور -->
-    <section id="loginView" class="auth-card">
-      <h1>دخول لوحة الإدارة</h1>
-      <p>أدخل <strong>اسم المستخدم</strong> (أو البريد الإلكتروني) و<strong>كلمة المرور</strong> للتحكم الكامل في الأقسام الرئيسية والفرعية وملفات القواعد وإعدادات الموقع.</p>
-      <form id="loginForm" class="form-stack">
-        <div class="field">
-          <label for="loginUsername">اسم المستخدم أو البريد الإلكتروني *</label>
-          <input type="text" id="loginUsername" required autocomplete="username" placeholder="مثال: admin أو admin@school.local">
+  <div class="app-shell">
+    <!-- الشريط الجانبي الكحلي المطابق للقالب -->
+    <aside class="sidebar" id="adminSidebar" aria-label="قائمة الإدارة">
+      <div class="sb-brand">
+        <span class="sb-logo">ق</span>
+        <div style="min-width:0;">
+          <div class="sb-brand-sub">لوحة الإدارة الكاملة</div>
+          <div class="sb-brand-title">الثانوية الثانية بعفيف</div>
         </div>
-        <div class="field">
-          <label for="loginPassword">كلمة المرور *</label>
-          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••">
-        </div>
-        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">تسجيل الدخول</button>
-        <div id="loginError" style="color:var(--danger);font-size:13.5px;min-height:20px;"></div>
-        <div id="demoCredsNote" class="hidden" style="font-size:12.5px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;">
-          <strong>وضع المعاينة المحلي:</strong> اسم المستخدم <code>admin</code> · كلمة المرور <code>Admin@1448</code>
-        </div>
-      </form>
-    </section>
-
-    <!-- لوحة التحكم الكاملة -->
-    <section id="dashboardView" class="hidden" style="padding:24px 0 48px;">
-      <div class="admin-tabs">
-        <button type="button" class="btn btn-primary btn-sm" id="tabFilesBtn">إدارة ملفات القواعد</button>
-        <button type="button" class="btn btn-soft btn-sm" id="tabDomainsBtn">الأقسام الرئيسية</button>
-        <button type="button" class="btn btn-soft btn-sm" id="tabSectionsBtn">الأقسام الفرعية</button>
-        <button type="button" class="btn btn-soft btn-sm" id="tabSettingsBtn">إعدادات التطبيق</button>
+        <button type="button" class="sb-close-btn" id="closeAdminSidebarBtn" aria-label="إغلاق القائمة">✕</button>
       </div>
 
-      <!-- تبويب 1: ملفات القواعد -->
-      <div id="filesTab" class="admin-layout" style="padding:0;">
-        <aside class="panel">
-          <h2 id="formHeading">إضافة ملف جديد</h2>
-          <form id="evidenceForm" class="form-stack">
-            <input type="hidden" id="editId">
+      <div class="sb-status-card">
+        <div class="sb-status-label">الصلاحيات</div>
+        <div class="sb-status-value">تحكم كامل بالمنصة</div>
+        <div class="sb-status-meta">ملفات القواعد · الأقسام · الإعدادات</div>
+      </div>
+
+      <div>
+        <div class="sb-group-title">أقسام الإدارة</div>
+        <nav class="sb-nav">
+          <button type="button" class="sb-link active" data-sb-tab="tabFilesBtn">
+            <span class="sb-link-main"><span class="sb-dot" style="background:#4ED2DA;"></span><span>إدارة ملفات القواعد</span></span>
+            <span>‹</span>
+          </button>
+          <button type="button" class="sb-link" data-sb-tab="tabDomainsBtn">
+            <span class="sb-link-main"><span class="sb-dot" style="background:#3B9EA7;"></span><span>الأقسام الرئيسية</span></span>
+            <span>‹</span>
+          </button>
+          <button type="button" class="sb-link" data-sb-tab="tabSectionsBtn">
+            <span class="sb-link-main"><span class="sb-dot" style="background:#6CB08B;"></span><span>الأقسام الفرعية</span></span>
+            <span>‹</span>
+          </button>
+          <button type="button" class="sb-link" data-sb-tab="tabSettingsBtn">
+            <span class="sb-link-main"><span class="sb-dot" style="background:#8FA7B8;"></span><span>إعدادات التطبيق</span></span>
+            <span>‹</span>
+          </button>
+        </nav>
+      </div>
+
+      <div>
+        <div class="sb-group-title">التنقل السريع</div>
+        <nav class="sb-nav">
+          <a class="sb-link" href="index.html">
+            <span class="sb-link-main"><span class="sb-dot" style="background:#E2EAEB;"></span><span>العودة للصفحة الرئيسية</span></span>
+            <span>‹</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sb-footer">منصة سجل شواهد التقويم</div>
+    </aside>
+
+    <!-- مساحة العمل الفاتحة -->
+    <div class="workspace" style="min-height:100vh;">
+      <header class="top-action-bar">
+        <div class="bar-title-group">
+          <button type="button" class="mobile-menu-btn" id="openAdminSidebarBtn" aria-label="فتح القائمة">☰</button>
+          <div>
+            <div class="bar-eyebrow">لوحة الإدارة الكاملة · الثانوية الثانية بعفيف</div>
+            <div class="bar-title">منصة سجل شواهد التقويم لمدرسة الثانوية الثانية بعفيف</div>
+          </div>
+        </div>
+        <div class="bar-actions">
+          <span class="status-chip">إدارة المحتوى</span>
+          <a class="btn btn-primary btn-sm" href="index.html">العودة للمنصة</a>
+          <button type="button" class="btn btn-danger btn-sm hidden" id="logoutBtn">تسجيل الخروج</button>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <div id="adminBanner" class="status-banner hidden" role="status"></div>
+
+        <!-- شاشة تسجيل الدخول باسم المستخدم وكلمة المرور -->
+        <section id="loginView" class="auth-card">
+          <div class="card-eyebrow" style="margin-bottom:4px;">بوابة الإدارة</div>
+          <h1>دخول لوحة الإدارة</h1>
+          <p>أدخل <strong>اسم المستخدم</strong> (أو البريد الإلكتروني) و<strong>كلمة المرور</strong> للتحكم الكامل في الأقسام الرئيسية والفرعية وملفات القواعد وإعدادات الموقع.</p>
+          <form id="loginForm" class="form-stack">
             <div class="field">
-              <label for="evTitle">عنوان الملف *</label>
-              <input type="text" id="evTitle" required placeholder="مثال: تقرير التشخيص لمادة الفيزياء 3">
+              <label for="loginUsername">اسم المستخدم أو البريد الإلكتروني *</label>
+              <input type="text" id="loginUsername" required autocomplete="username" placeholder="مثال: admin أو admin@school.local">
             </div>
             <div class="field">
-              <label for="evRecordType">نوع المحتوى</label>
-              <select id="evRecordType" required></select>
+              <label for="loginPassword">كلمة المرور *</label>
+              <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••">
             </div>
-            <div class="field">
-              <label for="evRole">الدور الوظيفي المستهدف</label>
-              <select id="evRole"></select>
+            <button type="submit" class="btn btn-primary" id="loginSubmitBtn">تسجيل الدخول</button>
+            <div id="loginError" style="color:var(--danger);font-size:13.5px;min-height:20px;"></div>
+            <div id="demoCredsNote" class="hidden" style="font-size:12.5px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;">
+              <strong>وضع المعاينة المحلي:</strong> اسم المستخدم <code>admin</code> · كلمة المرور <code>Admin@1448</code>
             </div>
-            <div class="field">
-              <label for="evDomain">القسم الرئيسي *</label>
-              <select id="evDomain" required></select>
-            </div>
-            <div class="field">
-              <label for="evSection">القسم الفرعي *</label>
-              <select id="evSection" required></select>
-            </div>
-            <div class="field">
-              <label for="evAuthor">اسم المعلمة / المسؤولة *</label>
-              <input type="text" id="evAuthor" required placeholder="مثال: أ/ منيرة البقمي">
-            </div>
-            <div class="field">
-              <label for="evSemester">الفصل الدراسي</label>
-              <select id="evSemester">
-                <option value="الفصل الأول">الفصل الأول</option>
-                <option value="الفصل الثاني">الفصل الثاني</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="evYear">السنة الدراسية *</label>
-              <input type="text" id="evYear" list="yearSuggestions" required placeholder="مثال: 1448 هـ">
-              <datalist id="yearSuggestions">
-                <option value="1447 هـ"></option>
-                <option value="1448 هـ"></option>
-                <option value="1449 هـ"></option>
-                <option value="1450 هـ"></option>
-              </datalist>
-            </div>
-            <div class="field">
-              <label for="evDate">تاريخ الملف</label>
-              <input type="date" id="evDate">
-            </div>
-            <div class="field">
-              <label for="evDesc">وصف مختصر للأثر التربوي</label>
-              <textarea id="evDesc" rows="3" placeholder="اكتب وصفاً موجزاً يوضح هدف الملف وأثره..."></textarea>
-            </div>
-            <div class="field">
-              <label>رفع ملف عبر Cloudinary (PDF / صور / Word)</label>
-              <label class="upload-zone" for="fileInput">
-                <strong style="color:var(--primary-dark);">اضغط لاختيار ملف من جهازك</strong>
-                <div class="upload-hint">يدعم: PDF · JPG · PNG · WebP · DOC · DOCX</div>
-                <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-              </label>
-              <div class="progress-wrap" id="uploadProgressWrap">
-                <div class="progress-bar" id="uploadProgressBar"></div>
+          </form>
+        </section>
+
+        <!-- لوحة التحكم الكاملة -->
+        <section id="dashboardView" class="hidden" style="padding:8px 0 48px;">
+          <div class="admin-tabs">
+            <button type="button" class="btn btn-primary btn-sm" id="tabFilesBtn">إدارة ملفات القواعد</button>
+            <button type="button" class="btn btn-soft btn-sm" id="tabDomainsBtn">الأقسام الرئيسية</button>
+            <button type="button" class="btn btn-soft btn-sm" id="tabSectionsBtn">الأقسام الفرعية</button>
+            <button type="button" class="btn btn-soft btn-sm" id="tabSettingsBtn">إعدادات التطبيق</button>
+          </div>
+
+          <!-- تبويب 1: ملفات القواعد -->
+          <div id="filesTab" class="admin-layout" style="padding:0;">
+            <aside class="panel">
+              <h2 id="formHeading">إضافة ملف جديد</h2>
+              <form id="evidenceForm" class="form-stack">
+                <input type="hidden" id="editId">
+                <div class="field">
+                  <label for="evTitle">عنوان الملف *</label>
+                  <input type="text" id="evTitle" required placeholder="مثال: تقرير التشخيص لمادة الفيزياء 3">
+                </div>
+                <div class="field">
+                  <label for="evRecordType">نوع المحتوى</label>
+                  <select id="evRecordType" required></select>
+                </div>
+                <div class="field">
+                  <label for="evRole">الدور الوظيفي المستهدف</label>
+                  <select id="evRole"></select>
+                </div>
+                <div class="field">
+                  <label for="evDomain">القسم الرئيسي *</label>
+                  <select id="evDomain" required></select>
+                </div>
+                <div class="field">
+                  <label for="evSection">القسم الفرعي *</label>
+                  <select id="evSection" required></select>
+                </div>
+                <div class="field">
+                  <label for="evAuthor">اسم المعلمة / المسؤولة *</label>
+                  <input type="text" id="evAuthor" required placeholder="مثال: أ/ منيرة البقمي">
+                </div>
+                <div class="field">
+                  <label for="evSemester">الفصل الدراسي</label>
+                  <select id="evSemester">
+                    <option value="الفصل الأول">الفصل الأول</option>
+                    <option value="الفصل الثاني">الفصل الثاني</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="evYear">السنة الدراسية *</label>
+                  <input type="text" id="evYear" list="yearSuggestions" required placeholder="مثال: 1448 هـ">
+                  <datalist id="yearSuggestions">
+                    <option value="1447 هـ"></option>
+                    <option value="1448 هـ"></option>
+                    <option value="1449 هـ"></option>
+                    <option value="1450 هـ"></option>
+                  </datalist>
+                </div>
+                <div class="field">
+                  <label for="evDate">تاريخ الملف</label>
+                  <input type="date" id="evDate">
+                </div>
+                <div class="field">
+                  <label for="evDesc">وصف مختصر للأثر التربوي</label>
+                  <textarea id="evDesc" rows="3" placeholder="اكتب وصفاً موجزاً يوضح هدف الملف وأثره..."></textarea>
+                </div>
+                <div class="field">
+                  <label>رفع ملف عبر Cloudinary (PDF / صور / Word)</label>
+                  <label class="upload-zone" for="fileInput">
+                    <strong style="color:var(--primary-dark);">اضغط لاختيار ملف من جهازك</strong>
+                    <div class="upload-hint">يدعم: PDF · JPG · PNG · WebP · DOC · DOCX</div>
+                    <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                  </label>
+                  <div class="progress-wrap" id="uploadProgressWrap">
+                    <div class="progress-bar" id="uploadProgressBar"></div>
+                  </div>
+                  <div id="uploadStatus" style="font-size:12.5px;color:var(--muted);"></div>
+                </div>
+                <div class="field">
+                  <label for="evFileUrl">رابط الملف أو الرابط الخارجي *</label>
+                  <input type="url" id="evFileUrl" required placeholder="https://res.cloudinary.com/... أو رابط خارجي">
+                  <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:500;font-size:13px;color:var(--ink-2);cursor:pointer;">
+                    <input type="checkbox" id="evEmbedInPage" style="width:16px;height:16px;accent-color:#117A83;">
+                    <span>تضمين الرابط الخارجي للعرض داخل الصفحة المنبثقة (iframe)</span>
+                  </label>
+                  <span style="font-size:12px;color:var(--muted);">يدعم تلقائياً روابط YouTube وGoogle Drive وملفات PDF والمواقع التي تسمح بالتضمين.</span>
+                </div>
+                <div class="field">
+                  <label for="evFileType">نوع الملف</label>
+                  <select id="evFileType">
+                    <option value="pdf">ملف PDF</option>
+                    <option value="image">صورة</option>
+                    <option value="word">مستند Word</option>
+                    <option value="video">فيديو</option>
+                    <option value="link">رابط رسمي</option>
+                  </select>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="submit" class="btn btn-primary" id="saveEvidenceBtn" style="flex:1;">حفظ الملف</button>
+                  <button type="button" class="btn btn-soft hidden" id="cancelEditBtn">إلغاء التعديل</button>
+                </div>
+              </form>
+            </aside>
+
+            <div class="panel">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+                <input type="search" id="adminSearch" placeholder="بحث داخل ملفات القواعد..." style="max-width:260px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sage btn-sm" id="importSeedBtn">استيراد جميع البيانات (الأقسام + 87 ملفاً)</button>
+                  <button type="button" class="btn btn-soft btn-sm" id="exportCsvBtn">تصدير CSV</button>
+                </div>
               </div>
-              <div id="uploadStatus" style="font-size:12.5px;color:var(--muted);"></div>
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>العنوان</th>
+                      <th>القسم الرئيسي</th>
+                      <th>النوع</th>
+                      <th>المعلمة</th>
+                      <th>السنة</th>
+                      <th>إجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminTableBody"></tbody>
+                </table>
+              </div>
             </div>
-            <div class="field">
-              <label for="evFileUrl">رابط الملف *</label>
-              <input type="url" id="evFileUrl" required placeholder="https://res.cloudinary.com/...">
-            </div>
-            <div class="field">
-              <label for="evFileType">نوع الملف</label>
-              <select id="evFileType">
-                <option value="pdf">ملف PDF</option>
-                <option value="image">صورة</option>
-                <option value="word">مستند Word</option>
-                <option value="video">فيديو</option>
-                <option value="link">رابط رسمي</option>
-              </select>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="submit" class="btn btn-primary" id="saveEvidenceBtn" style="flex:1;">حفظ الملف</button>
-              <button type="button" class="btn btn-soft hidden" id="cancelEditBtn">إلغاء التعديل</button>
-            </div>
-          </form>
-        </aside>
+          </div>
 
-        <div class="panel">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-            <input type="search" id="adminSearch" placeholder="بحث داخل ملفات القواعد..." style="max-width:260px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sage btn-sm" id="importSeedBtn">استيراد العينة الكاملة (أقسام + 27 ملفاً)</button>
-              <button type="button" class="btn btn-soft btn-sm" id="exportCsvBtn">تصدير CSV</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>العنوان</th>
-                  <th>القسم الرئيسي</th>
-                  <th>النوع</th>
-                  <th>المعلمة</th>
-                  <th>السنة</th>
-                  <th>إجراءات</th>
-                </tr>
-              </thead>
-              <tbody id="adminTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+          <!-- تبويب 2: إدارة الأقسام الرئيسية -->
+          <div id="domainsTab" class="admin-layout hidden" style="padding:0;">
+            <aside class="panel">
+              <h2 id="domainFormHeading">إضافة قسم رئيسي جديد</h2>
+              <form id="domainForm" class="form-stack">
+                <input type="hidden" id="editDomainId">
+                <div class="field">
+                  <label for="domName">اسم القسم الرئيسي *</label>
+                  <input type="text" id="domName" required placeholder="مثال: الإدارة المدرسية">
+                </div>
+                <div class="field">
+                  <label for="domShortName">اسم مختصر للبطاقات *</label>
+                  <input type="text" id="domShortName" required placeholder="مثال: الإدارة المدرسية">
+                </div>
+                <div class="field">
+                  <label for="domDesc">وصف القسم</label>
+                  <textarea id="domDesc" rows="3" placeholder="وصف موجز للمجال ومحتوياته..."></textarea>
+                </div>
+                <div class="field">
+                  <label for="domColor">لون التمييز</label>
+                  <input type="color" id="domColor" value="#1B5E6B" style="height:42px;padding:4px;">
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button type="submit" class="btn btn-primary" style="flex:1;">حفظ القسم الرئيسي</button>
+                  <button type="button" class="btn btn-soft hidden" id="cancelDomainEditBtn">إلغاء</button>
+                </div>
+              </form>
+            </aside>
 
-      <!-- تبويب 2: إدارة الأقسام الرئيسية -->
-      <div id="domainsTab" class="admin-layout hidden" style="padding:0;">
-        <aside class="panel">
-          <h2 id="domainFormHeading">إضافة قسم رئيسي جديد</h2>
-          <form id="domainForm" class="form-stack">
-            <input type="hidden" id="editDomainId">
-            <div class="field">
-              <label for="domName">اسم القسم الرئيسي *</label>
-              <input type="text" id="domName" required placeholder="مثال: الإدارة المدرسية">
+            <div class="panel">
+              <h2>قائمة الأقسام الرئيسية</h2>
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>اللون</th>
+                      <th>الاسم</th>
+                      <th>الوصف</th>
+                      <th>الملفات المرتبطة</th>
+                      <th>إجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="domainsTableBody"></tbody>
+                </table>
+              </div>
             </div>
-            <div class="field">
-              <label for="domShortName">اسم مختصر للبطاقات *</label>
-              <input type="text" id="domShortName" required placeholder="مثال: الإدارة المدرسية">
-            </div>
-            <div class="field">
-              <label for="domDesc">وصف القسم</label>
-              <textarea id="domDesc" rows="3" placeholder="وصف موجز للمجال ومحتوياته..."></textarea>
-            </div>
-            <div class="field">
-              <label for="domColor">لون التمييز</label>
-              <input type="color" id="domColor" value="#1B5E6B" style="height:42px;padding:4px;">
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button type="submit" class="btn btn-primary" style="flex:1;">حفظ القسم الرئيسي</button>
-              <button type="button" class="btn btn-soft hidden" id="cancelDomainEditBtn">إلغاء</button>
-            </div>
-          </form>
-        </aside>
+          </div>
 
-        <div class="panel">
-          <h2>قائمة الأقسام الرئيسية</h2>
-          <div class="table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>اللون</th>
-                  <th>الاسم</th>
-                  <th>الوصف</th>
-                  <th>الملفات المرتبطة</th>
-                  <th>إجراءات</th>
-                </tr>
-              </thead>
-              <tbody id="domainsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+          <!-- تبويب 3: إدارة الأقسام الفرعية -->
+          <div id="sectionsTab" class="admin-layout hidden" style="padding:0;">
+            <aside class="panel">
+              <h2 id="sectionFormHeading">إضافة قسم فرعي جديد</h2>
+              <form id="sectionForm" class="form-stack">
+                <input type="hidden" id="editSectionId">
+                <div class="field">
+                  <label for="secTitle">اسم القسم الفرعي *</label>
+                  <input type="text" id="secTitle" required placeholder="مثال: الورش التدريبية والتطوير المهني">
+                </div>
+                <div class="field">
+                  <label for="secDomainId">القسم الرئيسي التابع له *</label>
+                  <select id="secDomainId" required></select>
+                </div>
+                <div class="field">
+                  <label for="secIndicator">رمز المؤشر الرسمي (اختياري)</label>
+                  <input type="text" id="secIndicator" placeholder="مثال: 5-1-4-1">
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button type="submit" class="btn btn-primary" style="flex:1;">حفظ القسم الفرعي</button>
+                  <button type="button" class="btn btn-soft hidden" id="cancelSectionEditBtn">إلغاء</button>
+                </div>
+              </form>
+            </aside>
 
-      <!-- تبويب 3: إدارة الأقسام الفرعية -->
-      <div id="sectionsTab" class="admin-layout hidden" style="padding:0;">
-        <aside class="panel">
-          <h2 id="sectionFormHeading">إضافة قسم فرعي جديد</h2>
-          <form id="sectionForm" class="form-stack">
-            <input type="hidden" id="editSectionId">
-            <div class="field">
-              <label for="secTitle">اسم القسم الفرعي *</label>
-              <input type="text" id="secTitle" required placeholder="مثال: الورش التدريبية والتطوير المهني">
+            <div class="panel">
+              <h2>قائمة الأقسام الفرعية</h2>
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>القسم الفرعي</th>
+                      <th>القسم الرئيسي</th>
+                      <th>رمز المؤشر</th>
+                      <th>إجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sectionsTableBody"></tbody>
+                </table>
+              </div>
             </div>
-            <div class="field">
-              <label for="secDomainId">القسم الرئيسي التابع له *</label>
-              <select id="secDomainId" required></select>
-            </div>
-            <div class="field">
-              <label for="secIndicator">رمز المؤشر الرسمي (اختياري)</label>
-              <input type="text" id="secIndicator" placeholder="مثال: 5-1-4-1">
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button type="submit" class="btn btn-primary" style="flex:1;">حفظ القسم الفرعي</button>
-              <button type="button" class="btn btn-soft hidden" id="cancelSectionEditBtn">إلغاء</button>
-            </div>
-          </form>
-        </aside>
+          </div>
 
-        <div class="panel">
-          <h2>قائمة الأقسام الفرعية</h2>
-          <div class="table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>القسم الفرعي</th>
-                  <th>القسم الرئيسي</th>
-                  <th>رمز المؤشر</th>
-                  <th>إجراءات</th>
-                </tr>
-              </thead>
-              <tbody id="sectionsTableBody"></tbody>
-            </table>
+          <!-- تبويب 4: إعدادات التطبيق -->
+          <div id="settingsTab" class="panel hidden">
+            <h2 style="margin-bottom:14px;">إعدادات التطبيق والواجهة الرئيسية</h2>
+            <form id="settingsForm" class="form-stack" style="max-width:560px;">
+              <div class="field">
+                <label for="setSchoolName">اسم المدرسة / المنصة *</label>
+                <input type="text" id="setSchoolName" required>
+              </div>
+              <div class="field">
+                <label for="setAcademicYear">العام الدراسي الافتراضي المعروض في الموقع *</label>
+                <input type="text" id="setAcademicYear" list="yearSuggestions" required>
+              </div>
+              <div class="field">
+                <label for="setSubtitle">الوصف التعريفي في الواجهة الرئيسية</label>
+                <textarea id="setSubtitle" rows="3"></textarea>
+              </div>
+              <div class="field">
+                <label for="setSupervisor">اسم المشرفة / قائدة المدرسة</label>
+                <input type="text" id="setSupervisor">
+              </div>
+              <div class="field">
+                <label for="setContributors">عدد المساهمين المعروض</label>
+                <input type="number" id="setContributors" min="1">
+              </div>
+              <button type="submit" class="btn btn-primary" id="saveSettingsBtn">حفظ الإعدادات</button>
+            </form>
           </div>
-        </div>
-      </div>
-
-      <!-- تبويب 4: إعدادات التطبيق -->
-      <div id="settingsTab" class="panel hidden">
-        <h2 style="margin-bottom:14px;">إعدادات التطبيق والواجهة الرئيسية</h2>
-        <form id="settingsForm" class="form-stack" style="max-width:560px;">
-          <div class="field">
-            <label for="setSchoolName">اسم المدرسة / المنصة *</label>
-            <input type="text" id="setSchoolName" required>
-          </div>
-          <div class="field">
-            <label for="setAcademicYear">العام الدراسي الافتراضي المعروض في الموقع *</label>
-            <input type="text" id="setAcademicYear" list="yearSuggestions" required>
-          </div>
-          <div class="field">
-            <label for="setSubtitle">الوصف التعريفي في الواجهة الرئيسية</label>
-            <textarea id="setSubtitle" rows="3"></textarea>
-          </div>
-          <div class="field">
-            <label for="setSupervisor">اسم المشرفة / قائدة المدرسة</label>
-            <input type="text" id="setSupervisor">
-          </div>
-          <div class="field">
-            <label for="setContributors">عدد المساهمين المعروض</label>
-            <input type="number" id="setContributors" min="1">
-          </div>
-          <button type="submit" class="btn btn-primary" id="saveSettingsBtn">حفظ الإعدادات</button>
-        </form>
-      </div>
-    </section>
-    </main>
+        </section>
+      </main>
+    </div>
   </div>
 
   <script type="module" src="js/admin.js"></script>
+  <script>
+    (function () {
+      const sb = document.getElementById("adminSidebar");
+      const bd = document.getElementById("adminSidebarBackdrop");
+      const openBtn = document.getElementById("openAdminSidebarBtn");
+      const closeBtn = document.getElementById("closeAdminSidebarBtn");
+      const close = () => { sb.classList.remove("open"); bd.classList.remove("open"); };
+      if (openBtn) openBtn.addEventListener("click", () => { sb.classList.add("open"); bd.classList.add("open"); });
+      if (closeBtn) closeBtn.addEventListener("click", close);
+      if (bd) bd.addEventListener("click", close);
+      document.querySelectorAll("[data-sb-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-sb-tab]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const target = document.getElementById(btn.dataset.sbTab);
+          if (target) target.click();
+          close();
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
