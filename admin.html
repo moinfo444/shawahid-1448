@@ -1279,6 +1279,94 @@ table.admin-table td {
   }
 }
 
+
+/* ===== باركود الصفحة (QR Code) ===== */
+.share-pill.share-qr {
+  background: linear-gradient(135deg, #132535, #1B4B5A);
+  color: #fff;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.share-pill.share-qr:hover {
+  filter: brightness(1.12);
+}
+.top-qr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #D5E2E5;
+  border-radius: 12px;
+  padding: 5px 10px 5px 6px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  font-family: inherit;
+  color: #132535;
+}
+.top-qr-chip:hover {
+  border-color: #117A83;
+  box-shadow: 0 4px 12px rgba(17, 122, 131, 0.14);
+}
+.top-qr-chip img {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid #E6EEF0;
+  background: #fff;
+  display: block;
+}
+.top-qr-chip span {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.qr-modal-card {
+  max-width: 440px !important;
+  text-align: center;
+}
+.qr-display-wrap {
+  background: #F4F9FA;
+  border: 1px solid #D7E5E8;
+  border-radius: 18px;
+  padding: 20px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 4px auto 14px;
+}
+.qr-display-wrap img {
+  width: 240px;
+  height: 240px;
+  border-radius: 12px;
+  background: #fff;
+  padding: 8px;
+  border: 1px solid #E2EAEB;
+  box-shadow: 0 8px 24px rgba(19, 37, 53, 0.08);
+}
+.qr-url-pill {
+  font-size: 12px;
+  direction: ltr;
+  color: #117A83;
+  background: #fff;
+  border: 1px solid #D5E2E5;
+  border-radius: 999px;
+  padding: 5px 12px;
+  word-break: break-all;
+}
+.qr-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+@media (max-width: 480px) {
+  .qr-actions-grid { grid-template-columns: 1fr; }
+  .top-qr-chip span { display: none; }
+}
+
   </style>
 </head>
 <body>
@@ -1633,7 +1721,2325 @@ table.admin-table td {
     </div>
   </div>
 
-  <script type="module" src="js/admin.js"></script>
+  <script>
+// === config.js ===
+/**
+ * ملف الإعدادات المركزي لمنصة شواهد التقويم 1448 هـ
+ * -------------------------------------------------
+ * قم بلصق مفاتيح مشروعك من Firebase و Cloudinary أدناه ثم احفظ الملف وارفعه إلى GitHub.
+ * ملاحظة: مفاتيح Firebase Web API آمنة للوضع في الواجهة الأمامية،
+ * وتتم حماية البيانات فعلياً عبر قواعد الأمان في ملف firestore.rules.
+ */
+
+const SITE_DEFAULTS = {
+  schoolName: "منصة سجل شواهد التقويم لمدرسة الثانوية الثانية بعفيف",
+  academicYear: "1448 هـ",
+  subtitle: "الأرشيف الرقمي الموحد لشواهد الأداء والتميّز المدرسي، مصنفاً في أربعة مجالات رئيسية قابلة للبحث والمعاينة السريعة.",
+  supervisorName: "أ. حورية بنت العتيبي",
+  contributorsCount: 43,
+  sourcePadletUrl: "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq"
+};
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC5OvoixrQmLp8jRsiycwfuT9uGnIApoZA",
+  authDomain: "shawahid-afif-1448.firebaseapp.com",
+  projectId: "shawahid-afif-1448",
+  storageBucket: "shawahid-afif-1448.firebasestorage.app",
+  messagingSenderId: "1080238557168",
+  appId: "1:1080238557168:web:c895bd215a5a3ae92c7f35"
+};
+
+const CLOUDINARY_CONFIG = {
+  // تجده في أعلى لوحة تحكم Cloudinary: https://console.cloudinary.com/
+  cloudName: "aqmwkt9b",
+  // أنشئ Upload Preset بنوع Unsigned من Settings > Upload > Upload presets
+  uploadPreset: "Evidence for Assessment",
+  // اسم المجلد داخل Cloudinary لتنظيم الملفات المرفوعة
+  folder: "shawahid-1448"
+};
+
+/**
+ * دالة مساعدة للتحقق مما إذا كانت الإعدادات قد تم تحديثها بمفاتيح حقيقية
+ */
+function isFirebaseConfigured() {
+  return Boolean(
+    FIREBASE_CONFIG.apiKey &&
+    !FIREBASE_CONFIG.apiKey.startsWith("YOUR_") &&
+    FIREBASE_CONFIG.projectId &&
+    !FIREBASE_CONFIG.projectId.startsWith("YOUR_")
+  );
+}
+
+function isCloudinaryConfigured() {
+  return Boolean(
+    CLOUDINARY_CONFIG.cloudName &&
+    !CLOUDINARY_CONFIG.cloudName.startsWith("YOUR_") &&
+    CLOUDINARY_CONFIG.uploadPreset &&
+    !CLOUDINARY_CONFIG.uploadPreset.startsWith("YOUR_")
+  );
+}
+
+/**
+ * نطاق البريد الافتراضي لتحويل «اسم المستخدم» إلى بريد عند تسجيل الدخول عبر Firebase Auth.
+ * مثال: إذا أنشأت حساب الإدارة في Firebase باسم admin@school.local،
+ * يكفي أن يكتب المدير في حقل اسم المستخدم: admin
+ */
+const ADMIN_LOGIN_DOMAIN = "school.local";
+
+
+// === js/data.js ===
+/**
+ * الهيكلة المعتمدة وفق المجالات الأربعة للتقويم المدرسي في المملكة العربية السعودية
+ * (الإدارة المدرسية، التعليم والتعلم، نواتج التعلم، البيئة المدرسية)
+ * الصادرة عن هيئة تقويم التعليم والتدريب (مركز تميز) ووزارة التعليم.
+ */
+
+const SEED_DOMAINS = [
+  {
+    id: "leadership",
+    name: "الإدارة المدرسية",
+    shortName: "الإدارة المدرسية",
+    description: "التخطيط، التطوير المهني، المناخ الآمن، السلوك الإيجابي، الأنشطة الإثرائية، بناء العلاقات الإيجابية، ومشاركة الأسرة.",
+    color: "#1B5E6B",
+    padletCount: 76
+  },
+  {
+    id: "teaching",
+    name: "التعليم والتعلم",
+    shortName: "التعليم والتعلم",
+    description: "الأنشطة التطبيقية، تنمية مهارات التفكير والبحث والابتكار، المهارات العاطفية والاجتماعية، وأدوات تقويم التعلم.",
+    color: "#2E6F7E",
+    padletCount: 31
+  },
+  {
+    id: "learning",
+    name: "نواتج التعلم",
+    shortName: "نواتج التعلم",
+    description: "التحصيل التعليمي (التحصيلي والقدرات ونافس) والممارسات الصحية السليمة والتطور الشخصي والاجتماعي.",
+    color: "#4A7C59",
+    padletCount: 28
+  },
+  {
+    id: "environment",
+    name: "البيئة المدرسية",
+    shortName: "البيئة المدرسية",
+    description: "ملاءمة المبنى المدرسي والفصول والمعامل، متطلبات الأمن والسلامة، وخطط الإخلاء والجاهزية.",
+    color: "#5C7659",
+    padletCount: 28
+  }
+];
+
+const SEED_SECTIONS = [
+  // المجال 1: الإدارة المدرسية (76)
+  { id: "sec_2",  domainId: "leadership", title: "الورش التدريبية والتطوير المهني", indicator: "5-1-4-1", originalCount: 21 },
+  { id: "sec_6",  domainId: "leadership", title: "بناء العلاقات الإيجابية والتعاون في المدرسة", indicator: "1-1-3-1", originalCount: 18 },
+  { id: "sec_7",  domainId: "leadership", title: "مشاركة الأسرة في تعليم أبنائهم", indicator: "2-1-3-1", originalCount: 16 },
+  { id: "sec_8",  domainId: "leadership", title: "البرامج والأنشطة الداعمة للسلوك الإيجابي", indicator: "5-1-2-1", originalCount: 10 },
+  { id: "sec_4",  domainId: "leadership", title: "البرامج والأنشطة الإثرائية غير الصفية", indicator: "6-1-2-1", originalCount: 8 },
+  { id: "sec_13", domainId: "leadership", title: "توفير مناخ آمن للتعلم والنمو", indicator: "3-1-2-1", originalCount: 3 },
+
+  // المجال 2: التعليم والتعلم (31)
+  { id: "sec_3",  domainId: "teaching", title: "الأنشطة التطبيقية المرتبطة بحياة المتعلمين", indicator: "5-1-1-2", originalCount: 10 },
+  { id: "sec_11", domainId: "teaching", title: "أساليب وأدوات تقويم نواتج التعلم", indicator: "1-1-2-2", originalCount: 9 },
+  { id: "sec_9",  domainId: "teaching", title: "مهارات التفكير والبحث والابتكار", indicator: "7-1-1-2", originalCount: 8 },
+  { id: "sec_5",  domainId: "teaching", title: "المهارات العاطفية والاجتماعية", indicator: "8-1-1-2", originalCount: 4 },
+
+  // المجال 3: نواتج التعلم (28)
+  { id: "sec_1",  domainId: "learning", title: "اختبارات التحصيلي والقدرات والقياس", indicator: "1-1-1-3", originalCount: 19 },
+  { id: "sec_10", domainId: "learning", title: "الممارسات الصحية السليمة", indicator: "3-1-2-3", originalCount: 9 },
+
+  // المجال 4: البيئة المدرسية (28)
+  { id: "sec_12", domainId: "environment", title: "الأمن والسلامة وملاءمة البيئة المدرسية", indicator: "1-1-2-4", originalCount: 28 }
+];
+
+const SEMESTERS = ["الفصل الأول", "الفصل الثاني"];
+const DEFAULT_YEARS = ["1447 هـ", "1448 هـ", "1449 هـ", "1450 هـ"];
+
+const ROLES = [
+  { id: "admin_team", label: "إدارة المدرسة (المديرة والوكيلة)" },
+  { id: "teacher", label: "المعلمات" },
+  { id: "counselor", label: "الموجهة الطلابية" },
+  { id: "safety", label: "منسقة الأمن والسلامة" },
+  { id: "health", label: "المرشدة الصحية" },
+  { id: "lab", label: "محضرة المختبر" },
+  { id: "secretary", label: "الإدارية والسكرتيرة" },
+  { id: "volunteer", label: "الطالبات والعمل التطوعي" }
+];
+
+const RECORD_TYPES = [
+  { id: "evidence", label: "شاهد تقويم" },
+  { id: "record", label: "سجل إداري" },
+  { id: "guide", label: "دليل رسمي" },
+  { id: "committee", label: "لجان واجتماعات" },
+  { id: "initiative", label: "مبادرات وتطوع" }
+];
+
+const REFERENCE_HUB = [
+  {
+    id: "record",
+    title: "السجلات الإدارية وتنظيم المهام",
+    description: "نماذج السجلات التشغيلية، توزيع الأدوار والتكليفات، وسجلات المختبر والأمن والسلامة وفق الدليل التنظيمي.",
+    badge: "تنظيم مدرسي",
+    linkLabel: "الدليل التنظيمي (PDF)",
+    linkUrl: "https://www.moe.gov.sa/media/uploads/7a/7a3c2ec6bae9335b3f64a508916522bbb9bbe971472f917dadfcb6e5a5194e37.pdf"
+  },
+  {
+    id: "guide",
+    title: "معايير وأدلة التقويم المدرسي",
+    description: "الوثائق الرسمية لمجالات ومعايير التقويم والاعتماد المدرسي والأنظمة واللوائح المعتمدة في المملكة.",
+    badge: "مرجع وطني",
+    linkLabel: "معايير التقويم المدرسي",
+    linkUrl: "https://istitlaa.scbc.gov.sa/ar/Education/etec/SchoolEvaluationandAccreditationPolicies/Pages/%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB%D8%A9-%D8%B9%D8%B4%D8%B1%D8%A9.aspx"
+  },
+  {
+    id: "committee",
+    title: "اللجان والاجتماعات وخطط التحسين",
+    description: "توثيق مجالس المدرسة ومحاضر الاجتماعات، ومتابعة التوصيات وخطط التحسين المبنية على نتائج التقويم الذاتي.",
+    badge: "حوكمة وجودة",
+    linkLabel: "بوابة الأنظمة واللوائح",
+    linkUrl: "https://www.moe.gov.sa/ar/ministry/about-ministry/rpr"
+  },
+  {
+    id: "initiative",
+    title: "العمل التطوعي والاختبارات الوطنية",
+    description: "توثيق الساعات والمبادرات التطوعية في المنصة الوطنية للعمل التطوعي وربط نواتج التعلم باختبارات نافس.",
+    badge: "مؤشر 4-1-2-3",
+    linkLabel: "المنصة الوطنية للتطوع",
+    linkUrl: "https://nvg.gov.sa/"
+  }
+];
+
+
+const FILE_TYPES = {
+  pdf: { label: "ملف PDF", badgeClass: "badge-pdf" },
+  image: { label: "صورة", badgeClass: "badge-image" },
+  word: { label: "مستند Word", badgeClass: "badge-word" },
+  video: { label: "فيديو", badgeClass: "badge-video" },
+  link: { label: "رابط رسمي", badgeClass: "badge-link" }
+};
+
+/**
+ * بيانات مبدئية متوافقة مع المجالات الأربعة الرسمية:
+ * 81 ملف شاهد مستخرج فعلياً من لوحة Padlet مع رابط كل منشور مباشر
+ * + 6 مراجع وسجلات وطنية رسمية (الإجمالي: 87 سجلاً)
+ */
+const SEED_EVIDENCES = [
+  {
+    "id": "padlet_01",
+    "title": "شاهد اختبارات القدرات والتحصيلي (IMG_4891)",
+    "description": "توثيق مرئي لتدريبات وممارسات اختبارات القدرات والتحصيلي.",
+    "domainId": "learning",
+    "sectionId": "sec_1",
+    "indicator": "1-1-1-3",
+    "author": "أ/ نوير رفاع العضياني",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "image",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/MxrmZYwvbG9jaGOq",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_02",
+    "title": "شاهد اختبارات القدرات والتحصيلي (IMG_4893)",
+    "description": "شاهد مصور إضافي لتعزيز جاهزية الطالبات لاختبارات القياس الوطنية.",
+    "domainId": "learning",
+    "sectionId": "sec_1",
+    "indicator": "1-1-1-3",
+    "author": "أ/ نوير رفاع العضياني",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "image",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/Ae2Rav72vAbzQnz4",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_03",
+    "title": "نسخة من تقرير درجات الاختبار",
+    "description": "تقرير موثق لدرجات الطالبات لدعم خطط المعالجة والتحسين.",
+    "domainId": "learning",
+    "sectionId": "sec_1",
+    "indicator": "1-1-1-3",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/0BA3ZpR5vO49anPb",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_04",
+    "title": "تقرير الاختبار التفصيلي",
+    "description": "تحليل تفصيلي لنتائج الاختبار ونسب الإتقان في المهارات المستهدفة.",
+    "domainId": "learning",
+    "sectionId": "sec_1",
+    "indicator": "1-1-1-3",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/E851Q0KLGybOaVAb",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_05",
+    "title": "تقرير إجابات الاختبار (1)",
+    "description": "تقرير إجابات الطالبات لتحليل نقاط القوة والاحتياج.",
+    "domainId": "learning",
+    "sectionId": "sec_1",
+    "indicator": "1-1-1-3",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/kxodWG5D7BjjQgP7",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_06",
+    "title": "تقرير التشخيص - الفيزياء 3 (ثالث ثانوي) 1448 هـ",
+    "description": "تحليل تشخيصي لمستويات الطالبات في مقرر الفيزياء 3 وتحديد المهارات المستهدفة للتحصيلي.",
+    "domainId": "learning",
+    "sectionId": "sec_1",
+    "indicator": "1-1-1-3",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/O7A9QmRG3EPNZ6x3",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_07",
+    "title": "التقرير التعليمي لتحليل النتائج (1792246603214)",
+    "description": "تقرير تعليمي موثق لمتابعة نواتج التعلم في اختبارات القياس.",
+    "domainId": "learning",
+    "sectionId": "sec_1",
+    "indicator": "1-1-1-3",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/mDRxWBKAgLq5ajb1",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_08",
+    "title": "شاهد ورشة تدريبية وتبادل خبرات مهنية (ملف 4)",
+    "description": "توثيق حضور وتنفيذ ورشة تدريبية لتطوير الممارسات التعليمية.",
+    "domainId": "leadership",
+    "sectionId": "sec_2",
+    "indicator": "5-1-4-1",
+    "author": "أ/ العنود الروقي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/zV61Q6E9E01yaO98",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_09",
+    "title": "مشاركة في الورش التدريبية والتطوير المهني",
+    "description": "شاهد موثق للتطوير المهني والورش التدريبية داخل المدرسة.",
+    "domainId": "leadership",
+    "sectionId": "sec_2",
+    "indicator": "5-1-4-1",
+    "author": "أ/ هند المطيري",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/9kmlZV5745rKQpgV",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_10",
+    "title": "شاهد ورشة تدريبية وتطوير مهني",
+    "description": "توثيق برنامج أو ورشة تطوير مهني لدعم جودة الأداء.",
+    "domainId": "leadership",
+    "sectionId": "sec_2",
+    "indicator": "5-1-4-1",
+    "author": "أ/ حورية العتيبي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/lkDVaKDkPw3RQPp9",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_11",
+    "title": "مشاركة في التطوير المهني والورش التدريبية",
+    "description": "شاهد توثيقي لأنشطة التطوير المهني وتبادل الخبرات.",
+    "domainId": "leadership",
+    "sectionId": "sec_2",
+    "indicator": "5-1-4-1",
+    "author": "أ/ سيناء الغنامي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/NvylWExzlydMZ0OX",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_12",
+    "title": "ورشة أولمبياد الموهبة الوطني",
+    "description": "عرض وتوثيق ورشة تدريبية لتهيئة الطالبات للمشاركة في أولمبياد الموهبة الوطني.",
+    "domainId": "leadership",
+    "sectionId": "sec_2",
+    "indicator": "5-1-4-1",
+    "author": "مشارِكة في لوحة التقويم",
+    "role": "admin_team",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/zV61Q6E911RPaO98",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_13",
+    "title": "تقرير تعليمي لورشة تدريبية (educational_report 2)",
+    "description": "تقرير موثق لمخرجات ورشة تدريبية وتطبيقها المهني.",
+    "domainId": "leadership",
+    "sectionId": "sec_2",
+    "indicator": "5-1-4-1",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/4b3zaM6qd1RlQ2j7",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_14",
+    "title": "شاهد مصور لورشة تدريبية",
+    "description": "توثيق بالصورة لمشاركة وتنفيذ ورشة تدريبية.",
+    "domainId": "leadership",
+    "sectionId": "sec_2",
+    "indicator": "5-1-4-1",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "image",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/e9YpQNX3YOGRWxjM",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_15",
+    "title": "نشاط تطبيقي موثق (619-11f1)",
+    "description": "شاهد PDF لتنفيذ نشاط تطبيقي مرتبط بحياة الطالبات.",
+    "domainId": "teaching",
+    "sectionId": "sec_3",
+    "indicator": "5-1-1-2",
+    "author": "أ/ العنود الروقي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/PR3NWxy8yjk3ab0O",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_16",
+    "title": "نشاط تطبيقي موثق (681-11f1)",
+    "description": "توثيق نشاط تطبيقي يعزز الفهم العملي ومهارات التطبيق.",
+    "domainId": "teaching",
+    "sectionId": "sec_3",
+    "indicator": "5-1-1-2",
+    "author": "أ/ العنود الروقي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/E851Q0KLK5owaVAb",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_17",
+    "title": "مشاركة نشاط تطبيقي للطالبات",
+    "description": "مرفق شاهد لنشاط تطبيقي صفي منشور على لوحة التقويم.",
+    "domainId": "teaching",
+    "sectionId": "sec_3",
+    "indicator": "5-1-1-2",
+    "author": "مشارِكة في لوحة التقويم",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/x5m7aovA8GyVWkAV",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_18",
+    "title": "نشاط تطبيقي في الرياضيات",
+    "description": "شاهد توثيقي لتوظيف الأنشطة التطبيقية في التدريس.",
+    "domainId": "teaching",
+    "sectionId": "sec_3",
+    "indicator": "5-1-1-2",
+    "author": "أ/ حورية العتيبي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/mDRxWBKAJ5jVajb1",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_19",
+    "title": "نشاط تطبيقي وتجربة عملية موثقة بالفيديو",
+    "description": "مقطع فيديو قصير (00:12) يوثق تجربة ونشاطاً تطبيقياً للطالبات.",
+    "domainId": "teaching",
+    "sectionId": "sec_3",
+    "indicator": "5-1-1-2",
+    "author": "أ/ خديجة",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "video",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/PVKBQO0wlYR5Zj5x",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_20",
+    "title": "شاهد برنامج إثرائي غير صفي (1)",
+    "description": "توثيق مشاركة وبرنامج إثرائي لتطوير مواهب الطالبات.",
+    "domainId": "leadership",
+    "sectionId": "sec_4",
+    "indicator": "6-1-2-1",
+    "author": "أ/ هند المطيري",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/j40PQD6Dd6qjWvXB",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_21",
+    "title": "شاهد برنامج إثرائي غير صفي (2)",
+    "description": "شاهد لأنشطة إثرائية غير صفية لتهيئة المتعلمات للمستقبل.",
+    "domainId": "leadership",
+    "sectionId": "sec_4",
+    "indicator": "6-1-2-1",
+    "author": "أ/ هند المطيري",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/yEPVZk7mqR8bZb0Y",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_22",
+    "title": "شاهد برنامج إثرائي غير صفي (3)",
+    "description": "توثيق فعالية إثرائية داعمة للموهبة والإبداع.",
+    "domainId": "leadership",
+    "sectionId": "sec_4",
+    "indicator": "6-1-2-1",
+    "author": "أ/ هند المطيري",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/Xb8YaLPR01xeayn1",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_23",
+    "title": "شاهد برنامج إثرائي غير صفي (4)",
+    "description": "شاهد إضافي لمبادرات الأنشطة الإثرائية غير الصفية.",
+    "domainId": "leadership",
+    "sectionId": "sec_4",
+    "indicator": "6-1-2-1",
+    "author": "أ/ هند المطيري",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/mlNDZ3K6YXy1ZznG",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_24",
+    "title": "ملف مشاريع ثاني ثانوي",
+    "description": "ملف PDF يوثق مشاريع الطالبات الإثرائية للصف الثاني الثانوي.",
+    "domainId": "leadership",
+    "sectionId": "sec_4",
+    "indicator": "6-1-2-1",
+    "author": "أ/ خديجة",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/goElQy5w7NLKQ3yY",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_25",
+    "title": "برنامج إثرائي لتنمية مهارات البحث العلمي والابتكار",
+    "description": "برنامج إثرائي غير صفي لتنمية مهارات البحث العلمي والابتكار وحل المشكلات لدى الطالبات.",
+    "domainId": "leadership",
+    "sectionId": "sec_4",
+    "indicator": "6-1-2-1",
+    "author": "أ/ فوزية مطر",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/NvylWExzgzkqZ0OX",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_26",
+    "title": "شاهد برامج وأنشطة إثرائية",
+    "description": "مشاركة موثقة ضمن البرامج والأنشطة الإثرائية غير الصفية.",
+    "domainId": "leadership",
+    "sectionId": "sec_4",
+    "indicator": "6-1-2-1",
+    "author": "أ/ أشواق السيحاني",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/x5m7aoRyVjLLWkAV",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_27",
+    "title": "شاهد المهارات العاطفية والاجتماعية (ملف 4-1)",
+    "description": "نموذج موثق لتنمية المهارات العاطفية والاجتماعية لدى المتعلمات.",
+    "domainId": "teaching",
+    "sectionId": "sec_5",
+    "indicator": "8-1-1-2",
+    "author": "أ/ العنود الروقي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/94PGWnLXEEgxQLRV",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_28",
+    "title": "إذاعة مدرسية لتعزيز المهارات العاطفية والاجتماعية",
+    "description": "تفعيل برنامج إذاعي هادف لتنمية الوعي الذاتي والتواصل الإيجابي بين الطالبات.",
+    "domainId": "teaching",
+    "sectionId": "sec_5",
+    "indicator": "8-1-1-2",
+    "author": "أ/ خديجة (كيمياء)",
+    "role": "counselor",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/lkDVaKjr2BRxWPp9",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_29",
+    "title": "مشاركة في تنمية المهارات العاطفية والاجتماعية",
+    "description": "شاهد موثق لأنشطة داعمة للمهارات العاطفية والاجتماعية.",
+    "domainId": "teaching",
+    "sectionId": "sec_5",
+    "indicator": "8-1-1-2",
+    "author": "أ/ أشواق السيحاني",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/pRxDZ4Kk4gObQ183",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_30",
+    "title": "شاهد مصور لبناء العلاقات الإيجابية والتعاون",
+    "description": "توثيق صورة تعكس التعاون وروح الفريق داخل المدرسة.",
+    "domainId": "leadership",
+    "sectionId": "sec_6",
+    "indicator": "1-1-3-1",
+    "author": "مشارِكة في لوحة التقويم",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "image",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/L8KjW9VyOwEXaJbv",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_31",
+    "title": "فيديو توثيق التعاون وبناء العلاقات الإيجابية",
+    "description": "مقطع فيديو قصير (00:10) يوثق التعاون والعمل الجماعي داخل المجتمع المدرسي.",
+    "domainId": "leadership",
+    "sectionId": "sec_6",
+    "indicator": "1-1-3-1",
+    "author": "أ/ خديجة (كيمياء)",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "video",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/E1P8aXbNmk33ZwA9",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_32",
+    "title": "مشاركة في بناء العلاقات الإيجابية",
+    "description": "شاهد منشور ضمن قسم بناء العلاقات الإيجابية والتعاون.",
+    "domainId": "leadership",
+    "sectionId": "sec_6",
+    "indicator": "1-1-3-1",
+    "author": "أ/ خديجة",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/wKmOZ5KRPoqeazMA",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_33",
+    "title": "تقرير حديث لبناء العلاقات الإيجابية (1793802587803)",
+    "description": "تقرير PDF يوثق ممارسات التعاون والشراكة داخل بيئة العمل المدرسية.",
+    "domainId": "leadership",
+    "sectionId": "sec_6",
+    "indicator": "1-1-3-1",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/mDRxWBKAG7qzajb1",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_34",
+    "title": "شاهد علاقات إيجابية وتعاون مدرسي (1)",
+    "description": "مشاركة موثقة لتعزيز العلاقات المهنية الإيجابية.",
+    "domainId": "leadership",
+    "sectionId": "sec_6",
+    "indicator": "1-1-3-1",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/e9YpQNX3bAxRWxjM",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_35",
+    "title": "شاهد علاقات إيجابية وتعاون مدرسي (2)",
+    "description": "شاهد إضافي لمبادرات التعاون والانسجام المدرسي.",
+    "domainId": "leadership",
+    "sectionId": "sec_6",
+    "indicator": "1-1-3-1",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/PVKBQO0wdA9jZj5x",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_36",
+    "title": "مشاركة في التعاون المدرسي",
+    "description": "شاهد موثق ضمن مبادرات العلاقات الإيجابية والتعاون.",
+    "domainId": "leadership",
+    "sectionId": "sec_6",
+    "indicator": "1-1-3-1",
+    "author": "أ/ أشواق السيحاني",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/BJkrQA1e6xkBQEge",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_37",
+    "title": "توزيع باركود كشف الدرجات على أولياء الأمور",
+    "description": "تسهيل متابعة أولياء الأمور لمستوى التقدم الدراسي لبناتهم عبر باركود رقمي سريع.",
+    "domainId": "leadership",
+    "sectionId": "sec_7",
+    "indicator": "2-1-3-1",
+    "author": "أ/ العنود الروقي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/lkDVaKDkD68wQPp9",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_38",
+    "title": "شاهد تفعيل مشاركة الأسرة",
+    "description": "مرفق شاهد يوثق التواصل والشراكة مع الأسرة.",
+    "domainId": "leadership",
+    "sectionId": "sec_7",
+    "indicator": "2-1-3-1",
+    "author": "مشارِكة في لوحة التقويم",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/j40PQD6qmgvjWvXB",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_39",
+    "title": "مشاركة الأسرة في متابعة التعلم",
+    "description": "توثيق مبادرة تواصل مع أولياء الأمور لدعم تعلم الطالبات.",
+    "domainId": "leadership",
+    "sectionId": "sec_7",
+    "indicator": "2-1-3-1",
+    "author": "أ/ خديجة",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/v3w8Zwx3ogGKWN52",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_40",
+    "title": "تقرير مشاركة الأسرة (modern_report 1792850262474)",
+    "description": "تقرير PDF موثق لنتائج ومؤشرات التواصل مع أولياء الأمور.",
+    "domainId": "leadership",
+    "sectionId": "sec_7",
+    "indicator": "2-1-3-1",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/9kmlZV2NYy8EZpgV",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_41",
+    "title": "تصويت أولياء الأمور لأفضل مشروع (تقنية رقمية 3)",
+    "description": "إشراك الأسرة في تقييم ودعم المشاريع الطلابية الإبداعية لمادة التقنية الرقمية.",
+    "domainId": "leadership",
+    "sectionId": "sec_7",
+    "indicator": "2-1-3-1",
+    "author": "أ/ فوزية مطر",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/L8KjW9BDGogoaJbv",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_42",
+    "title": "استبانة رضا ولي الأمر (1)",
+    "description": "نتائج استبانة قياس رضا أولياء الأمور عن جودة الخدمات التعليمية.",
+    "domainId": "leadership",
+    "sectionId": "sec_7",
+    "indicator": "2-1-3-1",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/AL83WzvlA984W0Pg",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_43",
+    "title": "استبانة قياس رضا ولي الأمر في مقرر الفيزياء 2",
+    "description": "جمع وتحليل آراء أولياء الأمور حول سير التدريس وجودة التعلم في مقرر الفيزياء 2.",
+    "domainId": "leadership",
+    "sectionId": "sec_7",
+    "indicator": "2-1-3-1",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/PR3NWxy89PNNab0O",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_44",
+    "title": "مبادرة التوجيه الطلابي لدعم السلوك الإيجابي (1)",
+    "description": "برامج ورسائل توعوية لتعزيز الانضباط والسلوك الإيجابي.",
+    "domainId": "leadership",
+    "sectionId": "sec_8",
+    "indicator": "5-1-2-1",
+    "author": "التوجيه الطلابي",
+    "role": "counselor",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/do3MQJYe7M2ka15w",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_45",
+    "title": "مبادرة التوجيه الطلابي لدعم السلوك الإيجابي (2)",
+    "description": "شاهد تفعيل أنشطة تعزيز السلوك الإيجابي داخل المدرسة.",
+    "domainId": "leadership",
+    "sectionId": "sec_8",
+    "indicator": "5-1-2-1",
+    "author": "التوجيه الطلابي",
+    "role": "counselor",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/MxrmZYelownpZGOq",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_46",
+    "title": "مبادرة التوجيه الطلابي لدعم السلوك الإيجابي (3)",
+    "description": "توثيق برامج وقائية وتعزيزية للسلوك الطلابي.",
+    "domainId": "leadership",
+    "sectionId": "sec_8",
+    "indicator": "5-1-2-1",
+    "author": "التوجيه الطلابي",
+    "role": "counselor",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/MbejW1A1nvBwWNkG",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_47",
+    "title": "مبادرة التوجيه الطلابي لدعم السلوك الإيجابي (4)",
+    "description": "متابعة وتكريم السلوك الإيجابي والانضباط المدرسي.",
+    "domainId": "leadership",
+    "sectionId": "sec_8",
+    "indicator": "5-1-2-1",
+    "author": "التوجيه الطلابي",
+    "role": "counselor",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/1xkVaqdjn679Wl0e",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_48",
+    "title": "مبادرة التوجيه الطلابي لدعم السلوك الإيجابي (5)",
+    "description": "شاهد إضافي لمبادرات التوجيه الطلابي في السلوك الإيجابي.",
+    "domainId": "leadership",
+    "sectionId": "sec_8",
+    "indicator": "5-1-2-1",
+    "author": "التوجيه الطلابي",
+    "role": "counselor",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/1xkVaqdjnm3LWl0e",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_49",
+    "title": "شاهد دعم السلوك الإيجابي (1)",
+    "description": "مشاركة موثقة لتعزيز القيم والسلوك الإيجابي.",
+    "domainId": "leadership",
+    "sectionId": "sec_8",
+    "indicator": "5-1-2-1",
+    "author": "أ/ نوير رفاع العضياني",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/jpoxajR8xPmzabPE",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_50",
+    "title": "شاهد دعم السلوك الإيجابي (2)",
+    "description": "شاهد إضافي لأنشطة السلوك الإيجابي والانضباط.",
+    "domainId": "leadership",
+    "sectionId": "sec_8",
+    "indicator": "5-1-2-1",
+    "author": "أ/ نوير رفاع العضياني",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/kxodWG5DpGwMQgP7",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_51",
+    "title": "مبادرة صائدو الشفرات",
+    "description": "مبادرة تطبيقية مبتكرة لتنمية مهارات التفكير المنطقي والتحليل وحل المشكلات التقنية.",
+    "domainId": "teaching",
+    "sectionId": "sec_9",
+    "indicator": "7-1-1-2",
+    "author": "أ/ العنود الروقي",
+    "role": "teacher",
+    "recordType": "initiative",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/L8KjW9BDbrylaJbv",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_52",
+    "title": "إبداعات رقمية وشراكة أسرية",
+    "description": "نموذج من مشاريع الطالبات الرقمية التي تجمع بين البحث والإبداع ومشاركة الأسرة.",
+    "domainId": "teaching",
+    "sectionId": "sec_9",
+    "indicator": "7-1-1-2",
+    "author": "أ/ فوزية مطر",
+    "role": "teacher",
+    "recordType": "initiative",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/KxJvagRGO81vWAg0",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_53",
+    "title": "شاهد مهارات التفكير والبحث والابتكار (1)",
+    "description": "مشاركة طلابية موثقة لتنمية التفكير الناقد والابتكار.",
+    "domainId": "teaching",
+    "sectionId": "sec_9",
+    "indicator": "7-1-1-2",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/AL83Wzvl9MkzW0Pg",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_54",
+    "title": "توزيع فيزياء (1)",
+    "description": "توزيع وخطة داعمة لتنمية مهارات البحث والاستقصاء في الفيزياء.",
+    "domainId": "teaching",
+    "sectionId": "sec_9",
+    "indicator": "7-1-1-2",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/LNV1Q7K2gwN3Qmq3",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_55",
+    "title": "شاهد مهارات التفكير والبحث والابتكار (2)",
+    "description": "شاهد لتطبيق استراتيجيات البحث العلمي والابتكار.",
+    "domainId": "teaching",
+    "sectionId": "sec_9",
+    "indicator": "7-1-1-2",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/goElQy5w6B8KQ3yY",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_56",
+    "title": "شاهد مهارات التفكير والبحث والابتكار (3)",
+    "description": "مرفق توثيقي لمشاريع التفكير الإبداعي وحل المشكلات.",
+    "domainId": "teaching",
+    "sectionId": "sec_9",
+    "indicator": "7-1-1-2",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/x5m7aoRXGgN9WkAV",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_57",
+    "title": "تقرير مهارات التفكير والابتكار (template 1793904338774)",
+    "description": "نموذج PDF موثق لنتاجات الطالبات في البحث والابتكار.",
+    "domainId": "teaching",
+    "sectionId": "sec_9",
+    "indicator": "7-1-1-2",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/PR3NWxy8P4o3ab0O",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_58",
+    "title": "تقرير تنفيذ برنامج (تغطية) - شاهدين",
+    "description": "تقرير موثق لشاهدين لنشر الوعي الصحي والممارسات السليمة داخل المدرسة.",
+    "domainId": "learning",
+    "sectionId": "sec_10",
+    "indicator": "3-1-2-3",
+    "author": "أ/ خديجة",
+    "role": "health",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/PVKBQO0w54vVZj5x",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_59",
+    "title": "شاهد الممارسات الصحية السليمة (1)",
+    "description": "مبادرة توعوية لتعزيز السلوك الصحي السليم.",
+    "domainId": "learning",
+    "sectionId": "sec_10",
+    "indicator": "3-1-2-3",
+    "author": "أ/ سيناء الغنامي",
+    "role": "health",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/AL83Wzvlx2kRW0Pg",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_60",
+    "title": "شاهد الممارسات الصحية السليمة (2)",
+    "description": "شاهد إضافي لتفعيل البرامج الصحية داخل المدرسة.",
+    "domainId": "learning",
+    "sectionId": "sec_10",
+    "indicator": "3-1-2-3",
+    "author": "أ/ سيناء الغنامي",
+    "role": "health",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/j40PQD7O1r8YavXB",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_61",
+    "title": "شاهد الممارسات الصحية السليمة",
+    "description": "مشاركة توثيقية لدعم الوعي الصحي للطالبات.",
+    "domainId": "learning",
+    "sectionId": "sec_10",
+    "indicator": "3-1-2-3",
+    "author": "أ/ نوير رفاع العضياني",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/XGyBQb3OebnwZL6K",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_62",
+    "title": "شاهد ممارسات صحية مدرسية",
+    "description": "مرفق توثيقي ضمن قسم الممارسات الصحية السليمة.",
+    "domainId": "learning",
+    "sectionId": "sec_10",
+    "indicator": "3-1-2-3",
+    "author": "أ/ أشواق السيحاني",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/MxrmZYwz5d6paGOq",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_63",
+    "title": "نموذج توثيق الممارسات الصحية (1789449652290)",
+    "description": "ملف PDF يوثق فعاليات التثقيف الصحي والوقاية.",
+    "domainId": "learning",
+    "sectionId": "sec_10",
+    "indicator": "3-1-2-3",
+    "author": "المرشدة الصحية",
+    "role": "health",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/R7dXadKqYwmnW6bl",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_64",
+    "title": "نموذج الممارسات الصحية (1793974501834)",
+    "description": "تقرير PDF لتنفيذ أنشطة ومبادرات صحية سليمة.",
+    "domainId": "learning",
+    "sectionId": "sec_10",
+    "indicator": "3-1-2-3",
+    "author": "أ/ العنود ماجد",
+    "role": "health",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/do3MQJdAL45dW15w",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_65",
+    "title": "أدوات تقويم نواتج التعلم (ملف 2)",
+    "description": "نموذج لتنويع أساليب وأدوات تقويم نواتج التعلم.",
+    "domainId": "teaching",
+    "sectionId": "sec_11",
+    "indicator": "1-1-2-2",
+    "author": "أ/ العنود الروقي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/PVKBQO0w02BkZj5x",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_66",
+    "title": "أدوات تقويم نواتج التعلم (ملف 1)",
+    "description": "شاهد توثيقي لتطبيق أدوات تقويم متنوعة ومبنية على الأهداف.",
+    "domainId": "teaching",
+    "sectionId": "sec_11",
+    "indicator": "1-1-2-2",
+    "author": "أ/ العنود الروقي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/j40PQD7O7ezVavXB",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_67",
+    "title": "أدوات تقويم نواتج التعلم (ملف 3)",
+    "description": "تحليل وتوثيق أدوات قياس تقدم الطالبات.",
+    "domainId": "teaching",
+    "sectionId": "sec_11",
+    "indicator": "1-1-2-2",
+    "author": "أ/ العنود الروقي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/Xb8YaLPJPYdvayn1",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_68",
+    "title": "تقرير التشخيص - الرياضيات 1 (أولى ١)",
+    "description": "نتائج الاختبار التشخيصي لمقرر الرياضيات 1 وقياس الفجوات المهارية وتصميم خطط الدعم.",
+    "domainId": "teaching",
+    "sectionId": "sec_11",
+    "indicator": "1-1-2-2",
+    "author": "أ/ حورية العتيبي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/BJkrQA1A4g9AQEge",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_69",
+    "title": "ملف الاختبار التشخيصي",
+    "description": "توثيق اختبار تشخيصي لقياس مستوى الطالبات القبلي.",
+    "domainId": "teaching",
+    "sectionId": "sec_11",
+    "indicator": "1-1-2-2",
+    "author": "أ/ خديجة",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/9kmlZV2NXGnwZpgV",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_70",
+    "title": "تقرير تنويع أساليب وأدوات التقويم التكويني",
+    "description": "توثيق استخدام أساليب تقويم تكويني متنوعة لقياس نواتج التعلم المستهدفة.",
+    "domainId": "teaching",
+    "sectionId": "sec_11",
+    "indicator": "1-1-2-2",
+    "author": "أ/ فوزية مطر",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/kxodWG5D3xqvQgP7",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_71",
+    "title": "اختبار تشخيصي (1)",
+    "description": "نموذج اختبار تشخيصي موثق مع نتائج التطبيق.",
+    "domainId": "teaching",
+    "sectionId": "sec_11",
+    "indicator": "1-1-2-2",
+    "author": "أ/ فوزية مطر",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "pdf",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/0BA3ZpR577nKanPb",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_72",
+    "title": "ملف مسؤولة الأمن والسلامة",
+    "description": "تعريف ومهام مسؤولة الأمن والسلامة المدرسية.",
+    "domainId": "environment",
+    "sectionId": "sec_12",
+    "indicator": "1-1-2-4",
+    "author": "فريال العضياني (الأمن والسلامة)",
+    "role": "safety",
+    "recordType": "record",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/YDgnZeREYObbWwrA",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_73",
+    "title": "تعليمات عن السلامة في المدرسة",
+    "description": "إرشادات وتعليمات معتمدة للوقاية والسلامة داخل مرافق المدرسة.",
+    "domainId": "environment",
+    "sectionId": "sec_12",
+    "indicator": "1-1-2-4",
+    "author": "فريال العضياني (الأمن والسلامة)",
+    "role": "safety",
+    "recordType": "guide",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/E851Q0K8m8EVaVAb",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_74",
+    "title": "شاهد ملاءمة البيئة المدرسية والأمن والسلامة",
+    "description": "توثيق متابعة جاهزية المبنى المدرسي ومعايير السلامة.",
+    "domainId": "environment",
+    "sectionId": "sec_12",
+    "indicator": "1-1-2-4",
+    "author": "فريال العضياني (الأمن والسلامة)",
+    "role": "safety",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/yEPVZkRD8DvpQb0Y",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_75",
+    "title": "لحظة سلامة 3 (اليوم العالمي للإسعافات الأولية)",
+    "description": "تفعيل اليوم العالمي للإسعافات الأولية وتوعية الطالبات بإجراءات السلامة.",
+    "domainId": "environment",
+    "sectionId": "sec_12",
+    "indicator": "1-1-2-4",
+    "author": "فريال العضياني (الأمن والسلامة)",
+    "role": "safety",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/PR3NWxy3Vv71ab0O",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_76",
+    "title": "لقاء شركاء السلامة للتعريف بمهام لجنة الأمن والسلامة",
+    "description": "توثيق اجتماع التعريف بأدوار ومهام لجنة الأمن والسلامة في المدرسة.",
+    "domainId": "environment",
+    "sectionId": "sec_12",
+    "indicator": "1-1-2-4",
+    "author": "منسقة الأمن والسلامة",
+    "role": "safety",
+    "recordType": "committee",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/x5m7aoR07YwdWkAV",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_77",
+    "title": "خطة الإخلاء الأولى (سلامتكم مسؤوليتنا)",
+    "description": "توثيق تنفيذ خطة الإخلاء الوهمية الأولى وتقييم سرعة الاستجابة وجاهزية المخارج.",
+    "domainId": "environment",
+    "sectionId": "sec_12",
+    "indicator": "1-1-2-4",
+    "author": "منسقة الأمن والسلامة",
+    "role": "safety",
+    "recordType": "record",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/MbejW1KDyz1wQNkG",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_78",
+    "title": "اللقاء الأول لشركاء السلامة المدرسية",
+    "description": "ملتقى التعريف بمهام لجان الأمن والسلامة المدرسية.",
+    "domainId": "environment",
+    "sectionId": "sec_12",
+    "indicator": "1-1-2-4",
+    "author": "فريال العضياني (الأمن والسلامة)",
+    "role": "safety",
+    "recordType": "committee",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/J24jalRkRdblZ0A1",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_79",
+    "title": "شاهد توفير مناخ آمن للتعلم والنمو",
+    "description": "مبادرة لتعزيز البيئة الآمنة والداعمة للتعلم والنمو.",
+    "domainId": "leadership",
+    "sectionId": "sec_13",
+    "indicator": "3-1-2-1",
+    "author": "أ/ منيرة البقمي",
+    "role": "teacher",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/pRxDZ4KBewwbQ183",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_80",
+    "title": "قناة التواصل المدرسية للمستجدات والجداول",
+    "description": "قناة لعرض المستجدات والأخبار اليومية والأنشطة اللاصفية وجداول الاختبارات وأوقات الخروج.",
+    "domainId": "leadership",
+    "sectionId": "sec_13",
+    "indicator": "3-1-2-1",
+    "author": "فريال العضياني (الأمن والسلامة)",
+    "role": "safety",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/1xkVaqRerLjRQl0e",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "padlet_81",
+    "title": "استبيان جاهزية المبنى التعليمي ومستوى السلامة",
+    "description": "نشر استبيان للطالبات لقياس جاهزية المبنى التعليمي وتقييم مستوى السلامة المدرسية.",
+    "domainId": "leadership",
+    "sectionId": "sec_13",
+    "indicator": "3-1-2-1",
+    "author": "فريال العضياني (الأمن والسلامة)",
+    "role": "safety",
+    "recordType": "evidence",
+    "fileType": "link",
+    "fileUrl": "https://padlet.com/t181750/1448-s024uu8nyky9q4lrs9fq/wish/1xkVaqR4vrP2Ql0e",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "ref_01",
+    "title": "سجل العمل التطوعي والربط بالمنصة الوطنية",
+    "description": "توثيق ساعات ومبادرات الطالبات التطوعية في المنصة الوطنية للعمل التطوعي وفق مؤشر المشاركة المجتمعية (4-1-2-3).",
+    "domainId": "learning",
+    "sectionId": "sec_1",
+    "indicator": "4-1-2-3",
+    "author": "وحدة العمل التطوعي",
+    "role": "volunteer",
+    "recordType": "initiative",
+    "fileType": "link",
+    "fileUrl": "https://nvg.gov.sa/",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-18"
+  },
+  {
+    "id": "ref_02",
+    "title": "معايير التقويم والاعتماد المدرسي الرسمية",
+    "description": "وثيقة المعايير والمؤشرات المعتمدة من هيئة تقويم التعليم والتدريب للمجالات الأربعة (الإدارة، التعليم، النواتج، البيئة).",
+    "domainId": "leadership",
+    "sectionId": "sec_2",
+    "indicator": "6-1-4-1",
+    "author": "لجنة التقويم الذاتي",
+    "role": "admin_team",
+    "recordType": "guide",
+    "fileType": "link",
+    "fileUrl": "https://istitlaa.scbc.gov.sa/ar/Education/etec/SchoolEvaluationandAccreditationPolicies/Pages/%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB%D8%A9-%D8%B9%D8%B4%D8%B1%D8%A9.aspx",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-17"
+  },
+  {
+    "id": "ref_03",
+    "title": "الدليل التنظيمي لمدارس التعليم العام (PDF رسمي)",
+    "description": "المرجع الرسمي لوزارة التعليم الخاص بمهام واختصاصات المدرسة وتنظيم اللجان والأدوار الإدارية والفنية.",
+    "domainId": "leadership",
+    "sectionId": "sec_2",
+    "indicator": "1-1-1-1",
+    "author": "وزارة التعليم",
+    "role": "secretary",
+    "recordType": "record",
+    "fileType": "pdf",
+    "fileUrl": "https://www.moe.gov.sa/media/uploads/7a/7a3c2ec6bae9335b3f64a508916522bbb9bbe971472f917dadfcb6e5a5194e37.pdf",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-15"
+  },
+  {
+    "id": "ref_04",
+    "title": "الأنظمة واللوائح وضوابط مدارس التعليم العام",
+    "description": "مرجع رسمي لتنظيم عمل المجالس واللجان المدرسية وتوثيق محاضر الاجتماعات ومتابعة التوصيات.",
+    "domainId": "leadership",
+    "sectionId": "sec_6",
+    "indicator": "7-1-4-1",
+    "author": "إدارة المدرسة",
+    "role": "admin_team",
+    "recordType": "committee",
+    "fileType": "link",
+    "fileUrl": "https://www.moe.gov.sa/ar/ministry/about-ministry/rpr",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-13"
+  },
+  {
+    "id": "ref_05",
+    "title": "دليل الاختبارات الوطنية «نافس» للمدارس",
+    "description": "التفاصيل الرسمية لآلية التسجيل الاستباقي للطلاب المستهدفين وقياس نواتج التعلم في القراءة والرياضيات والعلوم.",
+    "domainId": "learning",
+    "sectionId": "sec_1",
+    "indicator": "1-1-1-3",
+    "author": "هيئة تقويم التعليم والتدريب",
+    "role": "teacher",
+    "recordType": "guide",
+    "fileType": "link",
+    "fileUrl": "https://my.gov.sa/ar/services/2833278",
+    "semester": "الفصل الأول",
+    "year": "1448 هـ",
+    "date": "2026-12-11"
+  },
+  {
+    "id": "ref_06",
+    "title": "سجل جاهزية المختبرات والأمن والسلامة المدرسية",
+    "description": "تنظيم متطلبات السلامة في المعامل والفصول ومتابعة الجاهزية والصيانة الدورية وفق مؤشر البيئة المدرسية.",
+    "domainId": "environment",
+    "sectionId": "sec_12",
+    "indicator": "1-1-2-4",
+    "author": "محضرة المختبر",
+    "role": "lab",
+    "recordType": "record",
+    "fileType": "link",
+    "fileUrl": "https://my.gov.sa/ar/agencies/17705",
+    "semester": "الفصل الثاني",
+    "year": "1448 هـ",
+    "date": "2026-12-19"
+  }
+];
+
+
+// === js/admin.js ===
+let app = null;
+let auth = null;
+let db = null;
+let fsMod = null;
+let authMod = null;
+let isDemoMode = false;
+
+let domains = [];
+let sections = [];
+let evidences = [];
+let currentYear = SITE_DEFAULTS.academicYear;
+
+const el = (id) => document.getElementById(id);
+
+function escapeHtml(str = "") {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function getDomain(id) {
+  return domains.find((d) => d.id === id) || { name: "غير مصنف", shortName: "غير مصنف", color: "#52696C" };
+}
+
+function getSection(id) {
+  return sections.find((s) => s.id === id) || { title: "قسم عام", indicator: "" };
+}
+
+function showBanner(msg, variant = "") {
+  const b = el("adminBanner");
+  b.className = `status-banner ${variant}`.trim();
+  b.innerHTML = msg;
+  b.classList.remove("hidden");
+}
+
+function usernameToEmail(input) {
+  const clean = input.trim();
+  return clean.includes("@") ? clean : `${clean}@${ADMIN_LOGIN_DOMAIN || "school.local"}`;
+}
+
+/* ---------------- التبديل بين التبويبات ---------------- */
+function switchTab(tabName) {
+  const tabs = {
+    files: ["filesTab", "tabFilesBtn"],
+    domains: ["domainsTab", "tabDomainsBtn"],
+    sections: ["sectionsTab", "tabSectionsBtn"],
+    settings: ["settingsTab", "tabSettingsBtn"]
+  };
+  Object.entries(tabs).forEach(([key, [panelId, btnId]]) => {
+    const active = key === tabName;
+    el(panelId).classList.toggle("hidden", !active);
+    el(btnId).className = active ? "btn btn-primary btn-sm" : "btn btn-soft btn-sm";
+    const sbBtn = document.querySelector(`[data-sb-tab="${btnId}"]`);
+    if (sbBtn) sbBtn.classList.toggle("active", active);
+  });
+}
+
+/* ---------------- مزامنة القوائم المنسدلة ---------------- */
+function syncDomainAndSectionSelects() {
+  const evDomain = el("evDomain");
+  const secDomain = el("secDomainId");
+  const prevEvDom = evDomain.value;
+  const prevSecDom = secDomain.value;
+
+  const opts = domains.map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}</option>`).join("");
+  evDomain.innerHTML = opts;
+  secDomain.innerHTML = opts;
+
+  if (domains.some((d) => d.id === prevEvDom)) evDomain.value = prevEvDom;
+  if (domains.some((d) => d.id === prevSecDom)) secDomain.value = prevSecDom;
+
+  updateSectionSelect(evDomain.value);
+}
+
+function updateSectionSelect(domainId, keepValue = "") {
+  const secSelect = el("evSection");
+  const filtered = sections.filter((s) => s.domainId === domainId);
+  secSelect.innerHTML = filtered.length
+    ? filtered.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)}${s.indicator ? " (" + escapeHtml(s.indicator) + ")" : ""}</option>`).join("")
+    : `<option value="">لا توجد أقسام فرعية لهذا القسم</option>`;
+  if (keepValue && filtered.some((s) => s.id === keepValue)) {
+    secSelect.value = keepValue;
+  }
+}
+
+function populateStaticSelects() {
+  el("evRecordType").innerHTML = RECORD_TYPES.map((r) => `<option value="${r.id}">${escapeHtml(r.label)}</option>`).join("");
+  el("evRole").innerHTML = `<option value="">عام للجميع</option>` +
+    ROLES.map((r) => `<option value="${r.id}">${escapeHtml(r.label)}</option>`).join("");
+  el("evYear").value = currentYear;
+  el("evDate").value = new Date().toISOString().slice(0, 10);
+}
+
+/* ---------------- رفع الملفات عبر Cloudinary ---------------- */
+function detectTypeFromFile(file) {
+  const name = (file.name || "").toLowerCase();
+  const mime = (file.type || "").toLowerCase();
+  if (mime === "application/pdf" || name.endsWith(".pdf")) return "pdf";
+  if (mime.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/.test(name)) return "image";
+  if (name.endsWith(".doc") || name.endsWith(".docx") || mime.includes("word")) return "word";
+  if (mime.startsWith("video/") || /\.(mp4|mov|webm)$/.test(name)) return "video";
+  return "link";
+}
+
+async function uploadToCloudinary(file) {
+  const statusEl = el("uploadStatus");
+  const wrap = el("uploadProgressWrap");
+  const bar = el("uploadProgressBar");
+
+  const detectedType = detectTypeFromFile(file);
+  el("evFileType").value = detectedType;
+
+  if (!isCloudinaryConfigured()) {
+    statusEl.innerHTML = `<span style="color:var(--amber);">لم يتم إدخال مفاتيح Cloudinary في <code>config.js</code> بعد. يمكنك لصق رابط ملف مباشر يدوياً بالأسفل.</span>`;
+    return;
+  }
+
+  // استخدام auto/upload يضمن رفع الصور والفيديو وملفات PDF وWord مع الحفاظ على إمكانية معاينة PDF داخل المتصفح
+  const cloudName = String(CLOUDINARY_CONFIG.cloudName).trim();
+  const uploadPreset = String(CLOUDINARY_CONFIG.uploadPreset).trim();
+  const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/auto/upload`;
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", uploadPreset);
+  if (CLOUDINARY_CONFIG.folder && String(CLOUDINARY_CONFIG.folder).trim()) {
+    formData.append("folder", String(CLOUDINARY_CONFIG.folder).trim());
+  }
+
+  wrap.style.display = "block";
+  bar.style.width = "0%";
+  statusEl.textContent = `جاري رفع «${file.name}» إلى Cloudinary...`;
+
+  try {
+    const result = await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", endpoint);
+      xhr.timeout = 90000;
+      xhr.upload.addEventListener("progress", (evt) => {
+        if (evt.lengthComputable) bar.style.width = `${Math.round((evt.loaded / evt.total) * 100)}%`;
+      });
+      xhr.addEventListener("load", () => {
+        try {
+          const data = JSON.parse(xhr.responseText);
+          if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+          else reject(new Error(data?.error?.message || `فشل الرفع (${xhr.status})`));
+        } catch {
+          reject(new Error("استجابة غير صالحة من خادم Cloudinary"));
+        }
+      });
+      xhr.addEventListener("timeout", () => reject(new Error("انتهت مهلة رفع الملف. جرّب ملفاً أصغر أو تحقق من سرعة الإنترنت.")));
+      xhr.addEventListener("error", () => reject(new Error("تعذر الاتصال بخادم Cloudinary. تحقق من الإنترنت أو مانع الإعلانات.")));
+      xhr.send(formData);
+    });
+    el("evFileUrl").value = result.secure_url;
+    if (!el("evTitle").value.trim()) {
+      el("evTitle").value = (file.name || "").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+    }
+    statusEl.innerHTML = `<span style="color:var(--sage);font-weight:700;">✓ تم رفع الملف بنجاح وحُفظ رابطه تلقائياً.</span>`;
+  } catch (err) {
+    statusEl.innerHTML = `<span style="color:var(--danger);font-weight:600;">خطأ في الرفع: ${escapeHtml(err.message)}</span>`;
+  } finally {
+    setTimeout(() => { wrap.style.display = "none"; }, 1400);
+  }
+}
+
+/* ---------------- عرض الجداول ---------------- */
+function renderFilesTable() {
+  const tbody = el("adminTableBody");
+  const q = el("adminSearch").value.trim().toLowerCase();
+  const list = q
+    ? evidences.filter((e) => `${e.title} ${e.author} ${e.year || ""} ${getDomain(e.domainId).name}`.toLowerCase().includes(q))
+    : evidences;
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">لا توجد ملفات لعرضها.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map((item) => {
+    const info = FILE_TYPES[item.fileType] || FILE_TYPES.link;
+    return `
+      <tr>
+        <td style="font-weight:600;max-width:250px;">${escapeHtml(item.title)}</td>
+        <td>${escapeHtml(getDomain(item.domainId).shortName)}</td>
+        <td><span class="badge ${info.badgeClass}">${info.label}</span></td>
+        <td>${escapeHtml(item.author || "")}</td>
+        <td style="white-space:nowrap;">${escapeHtml(item.year || "")}</td>
+        <td>
+          <div class="row-actions">
+            <button type="button" class="btn btn-soft btn-sm" data-edit-file="${escapeHtml(item.id)}">تعديل</button>
+            <button type="button" class="btn btn-danger btn-sm" data-del-file="${escapeHtml(item.id)}">حذف</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  tbody.querySelectorAll("[data-edit-file]").forEach((btn) => btn.addEventListener("click", () => startEditFile(btn.dataset.editFile)));
+  tbody.querySelectorAll("[data-del-file]").forEach((btn) => btn.addEventListener("click", () => handleDeleteFile(btn.dataset.delFile)));
+}
+
+function renderDomainsTable() {
+  const tbody = el("domainsTableBody");
+  if (!domains.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">لا توجد أقسام رئيسية.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = domains.map((d) => {
+    const fileCount = evidences.filter((e) => e.domainId === d.id).length;
+    return `
+      <tr>
+        <td><span style="display:inline-block;width:22px;height:22px;border-radius:6px;background:${escapeHtml(d.color || "#1B5E6B")};"></span></td>
+        <td style="font-weight:600;">${escapeHtml(d.name)}</td>
+        <td style="max-width:260px;font-size:13px;color:var(--muted);">${escapeHtml(d.description || "")}</td>
+        <td>${fileCount} ملف</td>
+        <td>
+          <div class="row-actions">
+            <button type="button" class="btn btn-soft btn-sm" data-edit-dom="${escapeHtml(d.id)}">تعديل</button>
+            <button type="button" class="btn btn-danger btn-sm" data-del-dom="${escapeHtml(d.id)}">حذف</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  tbody.querySelectorAll("[data-edit-dom]").forEach((btn) => btn.addEventListener("click", () => startEditDomain(btn.dataset.editDom)));
+  tbody.querySelectorAll("[data-del-dom]").forEach((btn) => btn.addEventListener("click", () => handleDeleteDomain(btn.dataset.delDom)));
+}
+
+function renderSectionsTable() {
+  const tbody = el("sectionsTableBody");
+  if (!sections.length) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px;">لا توجد أقسام فرعية.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = sections.map((s) => `
+    <tr>
+      <td style="font-weight:600;">${escapeHtml(s.title)}</td>
+      <td>${escapeHtml(getDomain(s.domainId).name)}</td>
+      <td style="white-space:nowrap;">${escapeHtml(s.indicator || "—")}</td>
+      <td>
+        <div class="row-actions">
+          <button type="button" class="btn btn-soft btn-sm" data-edit-sec="${escapeHtml(s.id)}">تعديل</button>
+          <button type="button" class="btn btn-danger btn-sm" data-del-sec="${escapeHtml(s.id)}">حذف</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+
+  tbody.querySelectorAll("[data-edit-sec]").forEach((btn) => btn.addEventListener("click", () => startEditSection(btn.dataset.editSec)));
+  tbody.querySelectorAll("[data-del-sec]").forEach((btn) => btn.addEventListener("click", () => handleDeleteSection(btn.dataset.delSec)));
+}
+
+function renderAllTables() {
+  syncDomainAndSectionSelects();
+  renderFilesTable();
+  renderDomainsTable();
+  renderSectionsTable();
+}
+
+/* ---------------- تحميل البيانات من Firestore ---------------- */
+async function loadAllData() {
+  if (isDemoMode) {
+    renderAllTables();
+    return;
+  }
+
+  const [domSnap, secSnap, evSnap, setSnap] = await Promise.all([
+    fsMod.getDocs(fsMod.collection(db, "domains")),
+    fsMod.getDocs(fsMod.collection(db, "sections")),
+    fsMod.getDocs(fsMod.collection(db, "evidences")),
+    fsMod.getDoc(fsMod.doc(db, "settings", "general"))
+  ]);
+
+  domains = domSnap.empty ? [...SEED_DOMAINS] : domSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  sections = secSnap.empty ? [...SEED_SECTIONS] : secSnap.docs.map((s) => ({ id: s.id, ...s.data() }));
+  evidences = evSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+  const settings = setSnap.exists() ? { ...SITE_DEFAULTS, ...setSnap.data() } : { ...SITE_DEFAULTS };
+  currentYear = settings.academicYear || SITE_DEFAULTS.academicYear;
+  el("setSchoolName").value = settings.schoolName || "";
+  el("setAcademicYear").value = currentYear;
+  el("setSubtitle").value = settings.subtitle || "";
+  el("setSupervisor").value = settings.supervisorName || "";
+  el("setContributors").value = settings.contributorsCount || 43;
+  if (!el("editId").value) el("evYear").value = currentYear;
+
+  renderAllTables();
+}
+
+/* ---------------- عمليات الملفات CRUD ---------------- */
+function startEditFile(id) {
+  const item = evidences.find((e) => e.id === id);
+  if (!item) return;
+  el("editId").value = item.id;
+  el("evTitle").value = item.title || "";
+  el("evRecordType").value = item.recordType || "evidence";
+  el("evRole").value = item.role || "";
+  el("evDomain").value = item.domainId || (domains[0]?.id || "");
+  updateSectionSelect(el("evDomain").value, item.sectionId);
+  el("evAuthor").value = item.author || "";
+  el("evSemester").value = item.semester || "الفصل الأول";
+  el("evYear").value = item.year || currentYear;
+  el("evDate").value = item.date || "";
+  el("evDesc").value = item.description || "";
+  el("evFileUrl").value = item.fileUrl || "";
+  el("evFileType").value = item.fileType || "pdf";
+  if (el("evEmbedInPage")) el("evEmbedInPage").checked = Boolean(item.embedInPage);
+  el("formHeading").textContent = "تعديل ملف موجود";
+  el("saveEvidenceBtn").textContent = "تحديث الملف";
+  el("cancelEditBtn").classList.remove("hidden");
+  switchTab("files");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetFileForm() {
+  el("evidenceForm").reset();
+  if (el("evEmbedInPage")) el("evEmbedInPage").checked = false;
+  el("editId").value = "";
+  el("evYear").value = currentYear;
+  el("evDate").value = new Date().toISOString().slice(0, 10);
+  updateSectionSelect(el("evDomain").value);
+  el("formHeading").textContent = "إضافة ملف جديد";
+  el("saveEvidenceBtn").textContent = "حفظ الملف";
+  el("cancelEditBtn").classList.add("hidden");
+  el("uploadStatus").textContent = "";
+}
+
+async function handleSaveFile(e) {
+  e.preventDefault();
+  const sec = getSection(el("evSection").value);
+  const payload = {
+    title: el("evTitle").value.trim(),
+    recordType: el("evRecordType").value || "evidence",
+    role: el("evRole").value || "",
+    domainId: el("evDomain").value,
+    sectionId: el("evSection").value,
+    indicator: sec.indicator || "",
+    author: el("evAuthor").value.trim(),
+    semester: el("evSemester").value,
+    year: el("evYear").value.trim() || currentYear,
+    date: el("evDate").value || new Date().toISOString().slice(0, 10),
+    description: el("evDesc").value.trim(),
+    fileUrl: el("evFileUrl").value.trim(),
+    fileType: el("evFileType").value,
+    embedInPage: el("evEmbedInPage") ? el("evEmbedInPage").checked : false,
+    updatedAt: new Date().toISOString()
+  };
+  const editId = el("editId").value;
+
+  if (isDemoMode) {
+    if (editId) evidences = evidences.map((it) => (it.id === editId ? { ...it, ...payload } : it));
+    else evidences.unshift({ id: `demo_${Date.now()}`, ...payload });
+    showBanner("تم حفظ الملف محلياً في الوضع التجريبي.", "success");
+    resetFileForm();
+    renderAllTables();
+    return;
+  }
+
+  try {
+    if (editId) {
+      await fsMod.updateDoc(fsMod.doc(db, "evidences", editId), payload);
+      showBanner("تم تحديث الملف في Firebase بنجاح.", "success");
+    } else {
+      payload.createdAt = new Date().toISOString();
+      await fsMod.addDoc(fsMod.collection(db, "evidences"), payload);
+      showBanner("تمت إضافة الملف إلى Firebase بنجاح.", "success");
+    }
+    resetFileForm();
+    await loadAllData();
+  } catch (err) {
+    showBanner(`تعذر الحفظ: ${escapeHtml(err.message)}`, "error");
+  }
+}
+
+async function handleDeleteFile(id) {
+  if (!confirm("هل أنت متأكد من حذف هذا الملف نهائياً؟")) return;
+  if (isDemoMode) {
+    evidences = evidences.filter((e) => e.id !== id);
+    renderAllTables();
+    return;
+  }
+  await fsMod.deleteDoc(fsMod.doc(db, "evidences", id));
+  showBanner("تم حذف الملف.", "success");
+  await loadAllData();
+}
+
+/* ---------------- عمليات الأقسام الرئيسية CRUD ---------------- */
+function startEditDomain(id) {
+  const d = domains.find((x) => x.id === id);
+  if (!d) return;
+  el("editDomainId").value = d.id;
+  el("domName").value = d.name || "";
+  el("domShortName").value = d.shortName || "";
+  el("domDesc").value = d.description || "";
+  el("domColor").value = d.color || "#1B5E6B";
+  el("domainFormHeading").textContent = "تعديل قسم رئيسي";
+  el("cancelDomainEditBtn").classList.remove("hidden");
+}
+
+function resetDomainForm() {
+  el("domainForm").reset();
+  el("editDomainId").value = "";
+  el("domColor").value = "#1B5E6B";
+  el("domainFormHeading").textContent = "إضافة قسم رئيسي جديد";
+  el("cancelDomainEditBtn").classList.add("hidden");
+}
+
+async function handleSaveDomain(e) {
+  e.preventDefault();
+  const payload = {
+    name: el("domName").value.trim(),
+    shortName: el("domShortName").value.trim(),
+    description: el("domDesc").value.trim(),
+    color: el("domColor").value || "#1B5E6B"
+  };
+  const editId = el("editDomainId").value;
+
+  if (isDemoMode) {
+    if (editId) domains = domains.map((d) => (d.id === editId ? { ...d, ...payload } : d));
+    else domains.push({ id: `dom_${Date.now()}`, ...payload });
+    showBanner("تم حفظ القسم الرئيسي محلياً في الوضع التجريبي.", "success");
+    resetDomainForm();
+    renderAllTables();
+    return;
+  }
+
+  try {
+    const id = editId || `dom_${Date.now()}`;
+    await fsMod.setDoc(fsMod.doc(db, "domains", id), payload, { merge: true });
+    showBanner(editId ? "تم تحديث القسم الرئيسي في Firebase." : "تمت إضافة القسم الرئيسي إلى Firebase.", "success");
+    resetDomainForm();
+    await loadAllData();
+  } catch (err) {
+    showBanner(`تعذر حفظ القسم الرئيسي: ${escapeHtml(err.message)}`, "error");
+  }
+}
+
+async function handleDeleteDomain(id) {
+  const related = evidences.filter((e) => e.domainId === id).length;
+  if (!confirm(`حذف هذا القسم الرئيسي؟${related ? " (ملاحظة: يرتبط به " + related + " ملف حالياً)" : ""}`)) return;
+  if (isDemoMode) {
+    domains = domains.filter((d) => d.id !== id);
+    sections = sections.filter((s) => s.domainId !== id);
+    renderAllTables();
+    return;
+  }
+  await fsMod.deleteDoc(fsMod.doc(db, "domains", id));
+  showBanner("تم حذف القسم الرئيسي من Firebase.", "success");
+  await loadAllData();
+}
+
+/* ---------------- عمليات الأقسام الفرعية CRUD ---------------- */
+function startEditSection(id) {
+  const s = sections.find((x) => x.id === id);
+  if (!s) return;
+  el("editSectionId").value = s.id;
+  el("secTitle").value = s.title || "";
+  el("secDomainId").value = s.domainId || (domains[0]?.id || "");
+  el("secIndicator").value = s.indicator || "";
+  el("sectionFormHeading").textContent = "تعديل قسم فرعي";
+  el("cancelSectionEditBtn").classList.remove("hidden");
+}
+
+function resetSectionForm() {
+  el("sectionForm").reset();
+  el("editSectionId").value = "";
+  el("sectionFormHeading").textContent = "إضافة قسم فرعي جديد";
+  el("cancelSectionEditBtn").classList.add("hidden");
+}
+
+async function handleSaveSection(e) {
+  e.preventDefault();
+  const payload = {
+    title: el("secTitle").value.trim(),
+    domainId: el("secDomainId").value,
+    indicator: el("secIndicator").value.trim()
+  };
+  const editId = el("editSectionId").value;
+
+  if (isDemoMode) {
+    if (editId) sections = sections.map((s) => (s.id === editId ? { ...s, ...payload } : s));
+    else sections.push({ id: `sec_${Date.now()}`, ...payload });
+    showBanner("تم حفظ القسم الفرعي محلياً في الوضع التجريبي.", "success");
+    resetSectionForm();
+    renderAllTables();
+    return;
+  }
+
+  try {
+    const id = editId || `sec_${Date.now()}`;
+    await fsMod.setDoc(fsMod.doc(db, "sections", id), payload, { merge: true });
+    showBanner(editId ? "تم تحديث القسم الفرعي في Firebase." : "تمت إضافة القسم الفرعي إلى Firebase.", "success");
+    resetSectionForm();
+    await loadAllData();
+  } catch (err) {
+    showBanner(`تعذر حفظ القسم الفرعي: ${escapeHtml(err.message)}`, "error");
+  }
+}
+
+async function handleDeleteSection(id) {
+  if (!confirm("هل أنت متأكد من حذف هذا القسم الفرعي؟")) return;
+  if (isDemoMode) {
+    sections = sections.filter((s) => s.id !== id);
+    renderAllTables();
+    return;
+  }
+  await fsMod.deleteDoc(fsMod.doc(db, "sections", id));
+  showBanner("تم حذف القسم الفرعي من Firebase.", "success");
+  await loadAllData();
+}
+
+/* ---------------- استيراد العينة + تصدير CSV + الإعدادات ---------------- */
+async function handleImportSeed() {
+  if (isDemoMode) {
+    showBanner("أضف مفاتيح Firebase في config.js أولاً للاستيراد إلى قاعدة البيانات.", "");
+    return;
+  }
+  if (!confirm("سيتم استيراد الأقسام الرئيسية والفرعية الافتراضية + 27 ملفاً إلى Firebase. متابعة؟")) return;
+  try {
+    for (const d of SEED_DOMAINS) {
+      const { id, ...rest } = d;
+      await fsMod.setDoc(fsMod.doc(db, "domains", id), rest, { merge: true });
+    }
+    for (const s of SEED_SECTIONS) {
+      const { id, ...rest } = s;
+      await fsMod.setDoc(fsMod.doc(db, "sections", id), rest, { merge: true });
+    }
+    for (const item of SEED_EVIDENCES) {
+      const { id, ...rest } = item;
+      await fsMod.setDoc(fsMod.doc(db, "evidences", id), { ...rest, createdAt: new Date().toISOString() }, { merge: true });
+    }
+    showBanner("تم استيراد الأقسام الرئيسية والفرعية و27 ملفاً بنجاح إلى Firebase.", "success");
+    await loadAllData();
+  } catch (err) {
+    showBanner(`فشل الاستيراد: ${escapeHtml(err.message)}`, "error");
+  }
+}
+
+function handleExportCsv() {
+  const headers = ["id", "title", "recordType", "role", "domainId", "sectionId", "indicator", "author", "fileType", "semester", "year", "date", "fileUrl", "embedInPage", "description"];
+  const rows = evidences.map((item) => headers.map((h) => `"${String(item[h] ?? "").replaceAll('"', '""')}"`).join(","));
+  const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.download = "malafat-alqawaid-backup.csv";
+  a.click();
+}
+
+async function handleSaveSettings(e) {
+  e.preventDefault();
+  const payload = {
+    schoolName: el("setSchoolName").value.trim(),
+    academicYear: el("setAcademicYear").value.trim(),
+    subtitle: el("setSubtitle").value.trim(),
+    supervisorName: el("setSupervisor").value.trim(),
+    contributorsCount: Number(el("setContributors").value) || 43
+  };
+  currentYear = payload.academicYear || currentYear;
+  if (isDemoMode) {
+    showBanner("تم حفظ الإعدادات محلياً في الوضع التجريبي.", "success");
+    return;
+  }
+  await fsMod.setDoc(fsMod.doc(db, "settings", "general"), payload, { merge: true });
+  showBanner("تم حفظ إعدادات التطبيق في Firebase بنجاح.", "success");
+}
+
+function bindEvents() {
+  el("tabFilesBtn").addEventListener("click", () => switchTab("files"));
+  el("tabDomainsBtn").addEventListener("click", () => switchTab("domains"));
+  el("tabSectionsBtn").addEventListener("click", () => switchTab("sections"));
+  el("tabSettingsBtn").addEventListener("click", () => switchTab("settings"));
+
+  el("evDomain").addEventListener("change", (e) => updateSectionSelect(e.target.value));
+  el("fileInput").addEventListener("change", (e) => { if (e.target.files?.[0]) uploadToCloudinary(e.target.files[0]); });
+  el("evidenceForm").addEventListener("submit", handleSaveFile);
+  el("cancelEditBtn").addEventListener("click", resetFileForm);
+  el("adminSearch").addEventListener("input", renderFilesTable);
+
+  el("domainForm").addEventListener("submit", handleSaveDomain);
+  el("cancelDomainEditBtn").addEventListener("click", resetDomainForm);
+
+  el("sectionForm").addEventListener("submit", handleSaveSection);
+  el("cancelSectionEditBtn").addEventListener("click", resetSectionForm);
+
+  el("importSeedBtn").addEventListener("click", handleImportSeed);
+  el("exportCsvBtn").addEventListener("click", handleExportCsv);
+  el("settingsForm").addEventListener("submit", handleSaveSettings);
+}
+
+function translateAuthError(err) {
+  const code = err?.code || "";
+  if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+    return "البريد الإلكتروني أو كلمة المرور غير صحيحة. تأكد من كتابة البريد كاملاً كما أضفته في Firebase Authentication.";
+  }
+  if (code === "auth/invalid-email") {
+    return "صيغة البريد الإلكتروني غير صحيحة.";
+  }
+  if (code === "auth/unauthorized-domain") {
+    return "هذا النطاق غير مصرّح به في Firebase. أضف moinfo444.github.io في Authentication ← Settings ← Authorized domains.";
+  }
+  if (code === "auth/user-disabled") {
+    return "تم تعطيل هذا الحساب من لوحة تحكم Firebase.";
+  }
+  if (code === "auth/too-many-requests") {
+    return "تم إيقاف المحاولات مؤقتاً لكثرة المحاولات الخاطئة. انتظر دقائق قليلة ثم أعد المحاولة.";
+  }
+  if (code === "auth/network-request-failed") {
+    return "تعذر الاتصال بخادم Firebase. تحقق من الإنترنت أو تعطيل مانع الإعلانات.";
+  }
+  if (code === "auth/operation-not-allowed") {
+    return "خيار تسجيل الدخول Email/Password غير مفعّل في Firebase Authentication.";
+  }
+  return `تعذر تسجيل الدخول: ${err?.message || code || "خطأ غير معروف"}`;
+}
+
+async function init() {
+  populateStaticSelects();
+  bindEvents();
+
+  if (!isFirebaseConfigured()) {
+    isDemoMode = true;
+    domains = [...SEED_DOMAINS];
+    sections = [...SEED_SECTIONS];
+    evidences = [...SEED_EVIDENCES];
+    el("demoCredsNote").classList.remove("hidden");
+    showBanner(`<span><strong>وضع المعاينة المحلي:</strong> استخدم اسم المستخدم <code>admin</code> وكلمة المرور <code>Admin@1448</code> لتجربة لوحة الإدارة الكاملة قبل ربط Firebase.</span>`);
+
+    el("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = el("loginUsername").value.trim().toLowerCase();
+      const pass = el("loginPassword").value;
+      if ((user === "admin" || user === "admin@school.local") && pass === "Admin@1448") {
+        el("loginError").textContent = "";
+        el("loginView").classList.add("hidden");
+        el("dashboardView").classList.remove("hidden");
+        el("logoutBtn").classList.remove("hidden");
+        loadAllData();
+      } else {
+        el("loginError").textContent = "اسم المستخدم أو كلمة المرور غير صحيحة (في وضع المعاينة: admin / Admin@1448).";
+      }
+    });
+
+    el("logoutBtn").addEventListener("click", () => {
+      el("dashboardView").classList.add("hidden");
+      el("logoutBtn").classList.add("hidden");
+      el("loginView").classList.remove("hidden");
+      el("loginForm").reset();
+    });
+    return;
+  }
+
+  try {
+    const [{ initializeApp, getApps }, authLibrary, firestoreLibrary] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+    ]);
+
+    authMod = authLibrary;
+    fsMod = firestoreLibrary;
+    app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+    auth = authMod.getAuth(app);
+    db = fsMod.getFirestore(app);
+  } catch (err) {
+    console.error("Firebase init failed:", err);
+    showBanner(`<span><strong>خطأ في تحميل خدمات Firebase:</strong> ${escapeHtml(err.message || "تعذر الاتصال")}. تأكد من الاتصال بالإنترنت ثم حدّث الصفحة بـ <code>Ctrl + F5</code>.</span>`, "error");
+    return;
+  }
+
+  if (!isCloudinaryConfigured()) {
+    showBanner(`<span>تم ربط Firebase، وتبقى إضافة مفاتيح <code>Cloudinary</code> في <code>config.js</code> لتفعيل الرفع المباشر.</span>`);
+  } else {
+    showBanner(`<span>✓ متصل بـ <strong>Firebase (${escapeHtml(FIREBASE_CONFIG.projectId)})</strong> و<strong>Cloudinary (${escapeHtml(CLOUDINARY_CONFIG.cloudName)})</strong>.</span>`);
+  }
+
+  el("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = el("loginSubmitBtn");
+    const errEl = el("loginError");
+    errEl.textContent = "";
+    const email = usernameToEmail(el("loginUsername").value);
+    const pass = el("loginPassword").value;
+    const prevText = btn.textContent;
+    btn.textContent = "جاري التحقق...";
+    btn.disabled = true;
+    try {
+      await authMod.signInWithEmailAndPassword(auth, email, pass);
+    } catch (err) {
+      console.error("Login error:", err);
+      errEl.textContent = translateAuthError(err);
+    } finally {
+      btn.textContent = prevText;
+      btn.disabled = false;
+    }
+  });
+
+  el("logoutBtn").addEventListener("click", () => authMod.signOut(auth));
+
+  authMod.onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      el("loginView").classList.add("hidden");
+      el("dashboardView").classList.remove("hidden");
+      el("logoutBtn").classList.remove("hidden");
+      await loadAllData();
+    } else {
+      el("loginView").classList.remove("hidden");
+      el("dashboardView").classList.add("hidden");
+      el("logoutBtn").classList.add("hidden");
+    }
+  });
+}
+
+init();
+
+  </script>
   <script>
     (function () {
       const sb = document.getElementById("adminSidebar");
