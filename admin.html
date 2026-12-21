@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة الإدارة — منصة سجل شواهد التقويم لمدرسة الثانوية الثانية بعفيف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="workspace" style="min-height:100vh;">
+    <header class="top-action-bar">
+      <div class="bar-title-group">
+        <div>
+          <div class="bar-eyebrow">لوحة الإدارة الكاملة · الثانوية الثانية بعفيف</div>
+          <div class="bar-title">منصة سجل شواهد التقويم لمدرسة الثانوية الثانية بعفيف</div>
+        </div>
+      </div>
+      <div class="bar-actions">
+        <a class="btn btn-primary btn-sm" href="index.html">العودة للمنصة</a>
+        <button type="button" class="btn btn-danger btn-sm hidden" id="logoutBtn">تسجيل الخروج</button>
+      </div>
+    </header>
+    <main class="page-body">
+    <div id="adminBanner" class="status-banner hidden" role="status"></div>
+
+    <!-- شاشة تسجيل الدخول باسم المستخدم وكلمة المرور -->
+    <section id="loginView" class="auth-card">
+      <h1>دخول لوحة الإدارة</h1>
+      <p>أدخل <strong>اسم المستخدم</strong> (أو البريد الإلكتروني) و<strong>كلمة المرور</strong> للتحكم الكامل في الأقسام الرئيسية والفرعية وملفات القواعد وإعدادات الموقع.</p>
+      <form id="loginForm" class="form-stack">
+        <div class="field">
+          <label for="loginUsername">اسم المستخدم أو البريد الإلكتروني *</label>
+          <input type="text" id="loginUsername" required autocomplete="username" placeholder="مثال: admin أو admin@school.local">
+        </div>
+        <div class="field">
+          <label for="loginPassword">كلمة المرور *</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">تسجيل الدخول</button>
+        <div id="loginError" style="color:var(--danger);font-size:13.5px;min-height:20px;"></div>
+        <div id="demoCredsNote" class="hidden" style="font-size:12.5px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;">
+          <strong>وضع المعاينة المحلي:</strong> اسم المستخدم <code>admin</code> · كلمة المرور <code>Admin@1448</code>
+        </div>
+      </form>
+    </section>
+
+    <!-- لوحة التحكم الكاملة -->
+    <section id="dashboardView" class="hidden" style="padding:24px 0 48px;">
+      <div class="admin-tabs">
+        <button type="button" class="btn btn-primary btn-sm" id="tabFilesBtn">إدارة ملفات القواعد</button>
+        <button type="button" class="btn btn-soft btn-sm" id="tabDomainsBtn">الأقسام الرئيسية</button>
+        <button type="button" class="btn btn-soft btn-sm" id="tabSectionsBtn">الأقسام الفرعية</button>
+        <button type="button" class="btn btn-soft btn-sm" id="tabSettingsBtn">إعدادات التطبيق</button>
+      </div>
+
+      <!-- تبويب 1: ملفات القواعد -->
+      <div id="filesTab" class="admin-layout" style="padding:0;">
+        <aside class="panel">
+          <h2 id="formHeading">إضافة ملف جديد</h2>
+          <form id="evidenceForm" class="form-stack">
+            <input type="hidden" id="editId">
+            <div class="field">
+              <label for="evTitle">عنوان الملف *</label>
+              <input type="text" id="evTitle" required placeholder="مثال: تقرير التشخيص لمادة الفيزياء 3">
+            </div>
+            <div class="field">
+              <label for="evRecordType">نوع المحتوى</label>
+              <select id="evRecordType" required></select>
+            </div>
+            <div class="field">
+              <label for="evRole">الدور الوظيفي المستهدف</label>
+              <select id="evRole"></select>
+            </div>
+            <div class="field">
+              <label for="evDomain">القسم الرئيسي *</label>
+              <select id="evDomain" required></select>
+            </div>
+            <div class="field">
+              <label for="evSection">القسم الفرعي *</label>
+              <select id="evSection" required></select>
+            </div>
+            <div class="field">
+              <label for="evAuthor">اسم المعلمة / المسؤولة *</label>
+              <input type="text" id="evAuthor" required placeholder="مثال: أ/ منيرة البقمي">
+            </div>
+            <div class="field">
+              <label for="evSemester">الفصل الدراسي</label>
+              <select id="evSemester">
+                <option value="الفصل الأول">الفصل الأول</option>
+                <option value="الفصل الثاني">الفصل الثاني</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="evYear">السنة الدراسية *</label>
+              <input type="text" id="evYear" list="yearSuggestions" required placeholder="مثال: 1448 هـ">
+              <datalist id="yearSuggestions">
+                <option value="1447 هـ"></option>
+                <option value="1448 هـ"></option>
+                <option value="1449 هـ"></option>
+                <option value="1450 هـ"></option>
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="evDate">تاريخ الملف</label>
+              <input type="date" id="evDate">
+            </div>
+            <div class="field">
+              <label for="evDesc">وصف مختصر للأثر التربوي</label>
+              <textarea id="evDesc" rows="3" placeholder="اكتب وصفاً موجزاً يوضح هدف الملف وأثره..."></textarea>
+            </div>
+            <div class="field">
+              <label>رفع ملف عبر Cloudinary (PDF / صور / Word)</label>
+              <label class="upload-zone" for="fileInput">
+                <strong style="color:var(--primary-dark);">اضغط لاختيار ملف من جهازك</strong>
+                <div class="upload-hint">يدعم: PDF · JPG · PNG · WebP · DOC · DOCX</div>
+                <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+              </label>
+              <div class="progress-wrap" id="uploadProgressWrap">
+                <div class="progress-bar" id="uploadProgressBar"></div>
+              </div>
+              <div id="uploadStatus" style="font-size:12.5px;color:var(--muted);"></div>
+            </div>
+            <div class="field">
+              <label for="evFileUrl">رابط الملف *</label>
+              <input type="url" id="evFileUrl" required placeholder="https://res.cloudinary.com/...">
+            </div>
+            <div class="field">
+              <label for="evFileType">نوع الملف</label>
+              <select id="evFileType">
+                <option value="pdf">ملف PDF</option>
+                <option value="image">صورة</option>
+                <option value="word">مستند Word</option>
+                <option value="video">فيديو</option>
+                <option value="link">رابط رسمي</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary" id="saveEvidenceBtn" style="flex:1;">حفظ الملف</button>
+              <button type="button" class="btn btn-soft hidden" id="cancelEditBtn">إلغاء التعديل</button>
+            </div>
+          </form>
+        </aside>
+
+        <div class="panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <input type="search" id="adminSearch" placeholder="بحث داخل ملفات القواعد..." style="max-width:260px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sage btn-sm" id="importSeedBtn">استيراد العينة الكاملة (أقسام + 27 ملفاً)</button>
+              <button type="button" class="btn btn-soft btn-sm" id="exportCsvBtn">تصدير CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>العنوان</th>
+                  <th>القسم الرئيسي</th>
+                  <th>النوع</th>
+                  <th>المعلمة</th>
+                  <th>السنة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب 2: إدارة الأقسام الرئيسية -->
+      <div id="domainsTab" class="admin-layout hidden" style="padding:0;">
+        <aside class="panel">
+          <h2 id="domainFormHeading">إضافة قسم رئيسي جديد</h2>
+          <form id="domainForm" class="form-stack">
+            <input type="hidden" id="editDomainId">
+            <div class="field">
+              <label for="domName">اسم القسم الرئيسي *</label>
+              <input type="text" id="domName" required placeholder="مثال: الإدارة المدرسية">
+            </div>
+            <div class="field">
+              <label for="domShortName">اسم مختصر للبطاقات *</label>
+              <input type="text" id="domShortName" required placeholder="مثال: الإدارة المدرسية">
+            </div>
+            <div class="field">
+              <label for="domDesc">وصف القسم</label>
+              <textarea id="domDesc" rows="3" placeholder="وصف موجز للمجال ومحتوياته..."></textarea>
+            </div>
+            <div class="field">
+              <label for="domColor">لون التمييز</label>
+              <input type="color" id="domColor" value="#1B5E6B" style="height:42px;padding:4px;">
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="submit" class="btn btn-primary" style="flex:1;">حفظ القسم الرئيسي</button>
+              <button type="button" class="btn btn-soft hidden" id="cancelDomainEditBtn">إلغاء</button>
+            </div>
+          </form>
+        </aside>
+
+        <div class="panel">
+          <h2>قائمة الأقسام الرئيسية</h2>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>اللون</th>
+                  <th>الاسم</th>
+                  <th>الوصف</th>
+                  <th>الملفات المرتبطة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="domainsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب 3: إدارة الأقسام الفرعية -->
+      <div id="sectionsTab" class="admin-layout hidden" style="padding:0;">
+        <aside class="panel">
+          <h2 id="sectionFormHeading">إضافة قسم فرعي جديد</h2>
+          <form id="sectionForm" class="form-stack">
+            <input type="hidden" id="editSectionId">
+            <div class="field">
+              <label for="secTitle">اسم القسم الفرعي *</label>
+              <input type="text" id="secTitle" required placeholder="مثال: الورش التدريبية والتطوير المهني">
+            </div>
+            <div class="field">
+              <label for="secDomainId">القسم الرئيسي التابع له *</label>
+              <select id="secDomainId" required></select>
+            </div>
+            <div class="field">
+              <label for="secIndicator">رمز المؤشر الرسمي (اختياري)</label>
+              <input type="text" id="secIndicator" placeholder="مثال: 5-1-4-1">
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="submit" class="btn btn-primary" style="flex:1;">حفظ القسم الفرعي</button>
+              <button type="button" class="btn btn-soft hidden" id="cancelSectionEditBtn">إلغاء</button>
+            </div>
+          </form>
+        </aside>
+
+        <div class="panel">
+          <h2>قائمة الأقسام الفرعية</h2>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>القسم الفرعي</th>
+                  <th>القسم الرئيسي</th>
+                  <th>رمز المؤشر</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="sectionsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب 4: إعدادات التطبيق -->
+      <div id="settingsTab" class="panel hidden">
+        <h2 style="margin-bottom:14px;">إعدادات التطبيق والواجهة الرئيسية</h2>
+        <form id="settingsForm" class="form-stack" style="max-width:560px;">
+          <div class="field">
+            <label for="setSchoolName">اسم المدرسة / المنصة *</label>
+            <input type="text" id="setSchoolName" required>
+          </div>
+          <div class="field">
+            <label for="setAcademicYear">العام الدراسي الافتراضي المعروض في الموقع *</label>
+            <input type="text" id="setAcademicYear" list="yearSuggestions" required>
+          </div>
+          <div class="field">
+            <label for="setSubtitle">الوصف التعريفي في الواجهة الرئيسية</label>
+            <textarea id="setSubtitle" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label for="setSupervisor">اسم المشرفة / قائدة المدرسة</label>
+            <input type="text" id="setSupervisor">
+          </div>
+          <div class="field">
+            <label for="setContributors">عدد المساهمين المعروض</label>
+            <input type="number" id="setContributors" min="1">
+          </div>
+          <button type="submit" class="btn btn-primary" id="saveSettingsBtn">حفظ الإعدادات</button>
+        </form>
+      </div>
+    </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

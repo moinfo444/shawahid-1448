@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>منصة سجل شواهد التقويم لمدرسة الثانوية الثانية بعفيف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <!-- الشريط الجانبي الكحلي (RTL Right Sidebar) -->
+    <aside class="sidebar" id="sidebar" aria-label="القائمة الرئيسية">
+      <div class="sb-brand">
+        <span class="sb-logo">ق</span>
+        <div style="min-width:0;">
+          <div class="sb-brand-sub" id="sbYear">العام الدراسي 1448 هـ</div>
+          <div class="sb-brand-title" id="sbSchoolName">الثانوية الثانية بعفيف</div>
+        </div>
+        <button type="button" class="sb-close-btn" id="closeSidebarBtn" aria-label="إغلاق القائمة">✕</button>
+      </div>
+
+      <div class="sb-status-card">
+        <div class="sb-status-label">القسم النشط</div>
+        <div class="sb-status-value" id="sbActiveLabel">جميع ملفات القواعد</div>
+        <div class="sb-status-meta" id="sbActiveMeta">جاري التحميل...</div>
+      </div>
+
+      <div>
+        <div class="sb-group-title">مساحات العمل</div>
+        <nav class="sb-nav" id="sbDomainNav"></nav>
+      </div>
+
+      <div>
+        <div class="sb-group-title">الإدارة</div>
+        <nav class="sb-nav">
+          <a class="sb-link" href="admin.html">
+            <span class="sb-link-main"><span class="sb-dot" style="background:#8FA7B8;"></span><span>لوحة الإدارة</span></span>
+            <span>‹</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sb-footer" id="sbSupervisor">بإشراف أ. حورية بنت العتيبي</div>
+    </aside>
+
+    <!-- مساحة العمل الفاتحة -->
+    <div class="workspace">
+      <header class="top-action-bar">
+        <div class="bar-title-group">
+          <button type="button" class="mobile-menu-btn" id="openSidebarBtn" aria-label="فتح القائمة">☰</button>
+          <div>
+            <div class="bar-eyebrow">الثانوية الثانية بعفيف</div>
+            <div class="bar-title" id="navSchoolName">منصة سجل شواهد التقويم لمدرسة الثانوية الثانية بعفيف</div>
+          </div>
+        </div>
+        <div class="bar-actions">
+          <span class="status-chip">الحالة: جاهز للعمل</span>
+          <a class="btn btn-primary btn-sm" href="admin.html">لوحة الإدارة</a>
+          <button type="button" class="btn btn-soft btn-sm" id="printBtn">طباعة</button>
+          <button type="button" class="btn btn-soft btn-sm" id="exportCsvPublicBtn">نسخة احتياطية</button>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <div id="connectionBanner" class="status-banner hidden" role="status"></div>
+
+        <!-- شريط المشاركة -->
+        <div class="share-bar">
+          <span class="share-label">مشاركة الصفحة</span>
+          <a class="share-pill share-wa" id="shareWa" target="_blank" rel="noopener noreferrer">واتساب</a>
+          <a class="share-pill share-x" id="shareX" target="_blank" rel="noopener noreferrer">X</a>
+          <a class="share-pill share-tg" id="shareTg" target="_blank" rel="noopener noreferrer">تلغرام</a>
+          <button type="button" class="share-pill share-cp" id="copyLinkBtn">نسخ الرابط</button>
+        </div>
+
+        <!-- ترويسة الصفحة ومؤشرات الأداء -->
+        <section class="intro-strip">
+          <div class="intro-copy">
+            <div class="intro-eyebrow" id="heroYearBadge">الأرشيف الرقمي · 1448 هـ</div>
+            <h1 id="heroTitle">منصة سجل شواهد التقويم لمدرسة الثانوية الثانية بعفيف</h1>
+            <p id="heroSubtitle">الأرشيف الرقمي الموحد لملفات القواعد وشواهد التقويم المدرسي، مصنفاً في أربعة أقسام رئيسية قابلة للبحث والفلترة والمعاينة السريعة.</p>
+          </div>
+          <div class="kpi-pills">
+            <div class="kpi-card">
+              <div class="kpi-val" id="kpiTotal">0</div>
+              <div class="kpi-lbl">ملف محفوظ</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-val" id="kpiDomains">4</div>
+              <div class="kpi-lbl">أقسام رئيسية</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-val" id="kpiSections">13</div>
+              <div class="kpi-lbl">أقسام فرعية</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-val" id="kpiContributors">43</div>
+              <div class="kpi-lbl">مساهمة ومشاركاً</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- الشبكة الرئيسية (ملفات القواعد + مسار العمل المختصر) -->
+        <div class="workspace-grid">
+          <section class="surface-card" id="library">
+            <div class="card-head">
+              <div>
+                <div class="card-eyebrow">مصدر البيانات</div>
+                <h2>ملفات القواعد</h2>
+                <p>ابحث بالعنوان أو رمز المؤشر، وصفِّ النتائج حسب القسم والدور الوظيفي ونوع الملف والفصل والسنة.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft btn-sm" id="expandAllBtn">فتح الكل</button>
+                <button type="button" class="btn btn-soft btn-sm" id="collapseAllBtn">طي الكل</button>
+              </div>
+            </div>
+
+            <div class="quick-chips" id="recordChips"></div>
+
+            <div class="filter-grid">
+              <div class="field">
+                <label for="searchInput">بحث سريع</label>
+                <input type="search" id="searchInput" placeholder="ابحث بالعنوان أو رمز المؤشر أو الاسم...">
+              </div>
+              <div class="field">
+                <label for="domainFilter">القسم الرئيسي</label>
+                <select id="domainFilter"></select>
+              </div>
+              <div class="field">
+                <label for="sectionFilter">القسم الفرعي</label>
+                <select id="sectionFilter"></select>
+              </div>
+              <div class="field">
+                <label for="roleFilter">الدور الوظيفي</label>
+                <select id="roleFilter"></select>
+              </div>
+              <div class="field">
+                <label for="typeFilter">نوع الملف</label>
+                <select id="typeFilter">
+                  <option value="">الكل</option>
+                  <option value="pdf">ملف PDF</option>
+                  <option value="image">صورة</option>
+                  <option value="word">مستند Word</option>
+                  <option value="video">فيديو</option>
+                  <option value="link">رابط</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="semesterFilter">الفصل الدراسي</label>
+                <select id="semesterFilter">
+                  <option value="">الكل</option>
+                  <option value="الفصل الأول">الفصل الأول</option>
+                  <option value="الفصل الثاني">الفصل الثاني</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="yearFilter">السنة الدراسية</label>
+                <select id="yearFilter"></select>
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-soft" id="clearFiltersBtn">مسح الفلاتر</button>
+              </div>
+            </div>
+
+            <div class="results-meta">
+              <span id="resultsCount">جاري تحميل الملفات...</span>
+              <span id="dataSourceLabel"></span>
+            </div>
+
+            <div class="grouped-sections" id="evidenceGrid"></div>
+          </section>
+
+          <aside class="surface-card">
+            <div class="card-eyebrow">كيف تعمل المنصة؟</div>
+            <h2 style="font-size:18px;margin-bottom:4px;">مسار مختصر من الملف إلى القرار</h2>
+            <div class="steps-list">
+              <div class="step-row">
+                <span class="step-num">01</span>
+                <div>
+                  <div class="step-title">رفع وتصنيف</div>
+                  <div class="step-sub">إضافة ملفات PDF أو صور أو Word عبر لوحة الإدارة</div>
+                </div>
+              </div>
+              <div class="step-row">
+                <span class="step-num">02</span>
+                <div>
+                  <div class="step-title">ربط بالمؤشر</div>
+                  <div class="step-sub">تنظيم الملف تحت القسم الرئيسي والفرعي</div>
+                </div>
+              </div>
+              <div class="step-row">
+                <span class="step-num">03</span>
+                <div>
+                  <div class="step-title">مراجعة ومعاينة</div>
+                  <div class="step-sub">تصفية فورية ومعاينة داخلية دون مغادرة الصفحة</div>
+                </div>
+              </div>
+              <div class="step-row">
+                <span class="step-num">04</span>
+                <div>
+                  <div class="step-title">تحسين واستدامة</div>
+                  <div class="step-sub">تحديث السنة الدراسية وتصدير نسخة احتياطية</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <strong id="footerSchoolName">منصة سجل شواهد التقويم لمدرسة الثانوية الثانية بعفيف</strong>
+        <span id="footerSupervisor">بإشراف أ. حورية بنت العتيبي</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة الملف -->
+  <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle">عنوان الملف</h3>
+          <div id="modalMeta" style="font-size:12.5px;color:var(--muted);margin-top:4px;"></div>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" id="closeModalBtn">إغلاق</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot">
+        <span id="modalAuthor" style="font-size:13px;font-weight:600;color:var(--ink-2);"></span>
+        <a id="modalExternalBtn" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">فتح / تحميل الملف</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
