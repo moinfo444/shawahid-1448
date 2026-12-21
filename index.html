@@ -3715,6 +3715,159 @@ async function loadData() {
   setupQrCode();
 }
 
+const OfflineQR = (() => {
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const gmul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+  function polyMul(p, q) {
+    const r = new Uint8Array(p.length + q.length - 1);
+    for (let i = 0; i < p.length; i++) for (let j = 0; j < q.length; j++) r[i + j] ^= gmul(p[i], q[j]);
+    return r;
+  }
+  function rsEncode(data, ecLen) {
+    let gen = new Uint8Array([1]);
+    for (let i = 0; i < ecLen; i++) gen = polyMul(gen, new Uint8Array([1, EXP[i]]));
+    const res = new Uint8Array(data.length + ecLen);
+    res.set(data, 0);
+    for (let i = 0; i < data.length; i++) {
+      const c = res[i];
+      if (c !== 0) for (let j = 0; j < gen.length; j++) res[i + j] ^= gmul(gen[j], c);
+    }
+    return res.slice(data.length);
+  }
+  const VERSIONS_L = [
+    null,
+    [1,  19,  7, 1, 19, 0,  0, []],
+    [2,  34, 10, 1, 34, 0,  0, [6, 18]],
+    [3,  55, 15, 1, 55, 0,  0, [6, 22]],
+    [4,  80, 20, 1, 80, 0,  0, [6, 26]],
+    [5, 108, 26, 1,108, 0,  0, [6, 30]],
+    [6, 136, 18, 2, 68, 0,  0, [6, 34]],
+    [7, 156, 20, 2, 78, 0,  0, [6, 22, 38]],
+    [8, 194, 24, 2, 97, 0,  0, [6, 24, 42]],
+    [9, 232, 30, 2,116, 0,  0, [6, 26, 46]],
+    [10,274, 18, 2, 68, 2, 69, [6, 28, 50]]
+  ];
+  const FORMAT_L = [0x77c4, 0x72f3, 0x7daa, 0x789d, 0x662f, 0x6318, 0x6c41, 0x6976];
+  const VERSION_INFO = { 7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3 };
+  function buildMatrix(text) {
+    const bytes = new TextEncoder().encode(text);
+    let v = 1;
+    for (; v <= 10; v++) {
+      if (4 + (v <= 9 ? 8 : 16) + bytes.length * 8 <= VERSIONS_L[v][1] * 8) break;
+    }
+    const spec = VERSIONS_L[Math.min(v, 10)];
+    v = spec[0];
+    const [, dataTotal, ecLen, b1, d1, b2, d2, align] = spec;
+    const bits = [];
+    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    pushBits(0b0100, 4);
+    pushBits(bytes.length, v <= 9 ? 8 : 16);
+    for (const b of bytes) pushBits(b, 8);
+    const maxBits = dataTotal * 8;
+    for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let byte = 0; for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j]; data.push(byte);
+    }
+    let pad = 0xec;
+    while (data.length < dataTotal) { data.push(pad); pad = pad === 0xec ? 0x11 : 0xec; }
+    const blocks = [], ecBlocks = [];
+    let offset = 0;
+    for (let i = 0; i < b1; i++) { const blk = new Uint8Array(data.slice(offset, offset + d1)); blocks.push(blk); ecBlocks.push(rsEncode(blk, ecLen)); offset += d1; }
+    for (let i = 0; i < b2; i++) { const blk = new Uint8Array(data.slice(offset, offset + d2)); blocks.push(blk); ecBlocks.push(rsEncode(blk, ecLen)); offset += d2; }
+    const cw = [], maxD = Math.max(d1, d2);
+    for (let i = 0; i < maxD; i++) for (const b of blocks) if (i < b.length) cw.push(b[i]);
+    for (let i = 0; i < ecLen; i++) for (const e of ecBlocks) cw.push(e[i]);
+    const size = v * 4 + 17;
+    const mat = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+    const func = Array.from({ length: size }, () => new Uint8Array(size));
+    const setF = (r, c, val) => { mat[r][c] = val ? 1 : 0; func[r][c] = 1; };
+    const drawFinder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+        const rr = r0 + r, cc = c0 + c;
+        if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+        const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+        setF(rr, cc, inBox && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)));
+      }
+    };
+    drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+    for (const r of align) for (const c of align) {
+      if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setF(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+    }
+    for (let i = 8; i < size - 8; i++) { if (!func[6][i]) setF(6, i, i % 2 === 0); if (!func[i][6]) setF(i, 6, i % 2 === 0); }
+    setF(4 * v + 9, 8, 1);
+    for (let i = 0; i < 9; i++) { if (!func[8][i]) func[8][i] = 1; if (!func[i][8]) func[i][8] = 1; }
+    for (let i = 0; i < 8; i++) { if (!func[8][size - 1 - i]) func[8][size - 1 - i] = 1; if (!func[size - 1 - i][8]) func[size - 1 - i][8] = 1; }
+    if (v >= 7) {
+      const vi = VERSION_INFO[v];
+      for (let i = 0; i < 18; i++) { const bit = (vi >>> i) & 1, r = Math.floor(i / 3), c = size - 11 + (i % 3); setF(r, c, bit); setF(c, r, bit); }
+    }
+    const db = [];
+    for (const b of cw) for (let i = 7; i >= 0; i--) db.push((b >>> i) & 1);
+    let bi = 0, up = true;
+    for (let col = size - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      for (let i = 0; i < size; i++) {
+        const r = up ? size - 1 - i : i;
+        for (let dc = 0; dc < 2; dc++) {
+          const c = col - dc;
+          if (!func[r][c]) mat[r][c] = (bi < db.length ? db[bi++] : 0) ^ ((r + c) % 2 === 0 ? 1 : 0);
+        }
+      }
+      up = !up;
+    }
+    const fmt = FORMAT_L[0], fb = (i) => (fmt >>> i) & 1;
+    for (let i = 0; i <= 5; i++) mat[8][i] = fb(14 - i);
+    mat[8][7] = fb(8); mat[8][8] = fb(7); mat[7][8] = fb(6);
+    for (let i = 0; i <= 5; i++) mat[5 - i][8] = fb(5 - i);
+    for (let i = 0; i < 8; i++) mat[8][size - 1 - i] = fb(i);
+    for (let i = 0; i < 7; i++) mat[size - 1 - i][8] = fb(14 - i);
+    return { size, mat };
+  }
+  function toSvgDataUri(text, quiet = 4) {
+    const { size, mat } = buildMatrix(text);
+    const total = size + quiet * 2;
+    let paths = "";
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (mat[r][c] === 1) paths += `M${c + quiet},${r + quiet}h1v1h-1z`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#fff"/><path d="${paths}" fill="#132535"/></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  function toPngDataUrl(text, px = 800, quiet = 4) {
+    const { size, mat } = buildMatrix(text);
+    const total = size + quiet * 2;
+    const scale = Math.max(4, Math.floor(px / total));
+    const dim = total * scale;
+    const canvas = document.createElement("canvas");
+    canvas.width = dim; canvas.height = dim;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, dim, dim);
+    ctx.fillStyle = "#132535";
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+      if (mat[r][c] === 1) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+    }
+    return canvas.toDataURL("image/png");
+  }
+  return { toSvgDataUri, toPngDataUrl };
+})();
+
+const DEFAULT_PUBLIC_URL = "https://moinfo444.github.io/shawahid-1448/";
+function getShareablePageUrl() {
+  const href = window.location.href || "";
+  if (/^https?:\/\//i.test(href) && !href.includes("localhost") && !href.includes("127.0.0.1")) {
+    return href.split("#")[0];
+  }
+  return DEFAULT_PUBLIC_URL;
+}
+function getQrImageUrl(pageUrl) {
+  return OfflineQR.toSvgDataUri(pageUrl);
+}
+
 function setupQrCode() {
   const pageUrl = getShareablePageUrl();
   const thumb = el("topQrThumb");
@@ -3736,28 +3889,21 @@ function closeQrModal() {
 
 async function downloadQrPng() {
   const pageUrl = getShareablePageUrl();
-  const qrUrl = getQrImageUrl(pageUrl, 600);
   const btn = el("downloadQrBtn");
   const prev = btn.textContent;
-  btn.textContent = "جاري التجهيز...";
-  btn.disabled = true;
   try {
-    const res = await fetch(qrUrl, { mode: "cors" });
-    if (!res.ok) throw new Error("fetch_fail");
-    const blob = await res.blob();
+    const pngUrl = OfflineQR.toPngDataUrl(pageUrl, 800);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = pngUrl;
     a.download = "shawahid-afif-qr.png";
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
     btn.textContent = "✓ تم التحميل";
   } catch {
-    window.open(qrUrl, "_blank", "noopener,noreferrer");
-    btn.textContent = "فُتح للحفظ ↗";
+    btn.textContent = "تعذر الحفظ";
   } finally {
-    setTimeout(() => { btn.textContent = prev; btn.disabled = false; }, 1800);
+    setTimeout(() => { btn.textContent = prev; }, 1800);
   }
 }
 
