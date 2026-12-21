@@ -1365,14 +1365,16 @@ table.admin-table td {
           <form id="loginForm" class="form-stack">
             <div class="field">
               <label for="loginUsername">اسم المستخدم أو البريد الإلكتروني *</label>
-              <input type="text" id="loginUsername" required autocomplete="username" placeholder="مثال: name@example.com">
+              <input type="text" id="loginUsername" required autocomplete="username" placeholder="مثال: admin أو admin@school.local">
             </div>
             <div class="field">
               <label for="loginPassword">كلمة المرور *</label>
-              <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••">
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••" style="flex:1;">
+                <button type="button" class="btn btn-soft btn-sm" id="togglePassBtn" style="white-space:nowrap;">إظهار</button>
+              </div>
             </div>
             <button type="submit" class="btn btn-primary" id="loginSubmitBtn">تسجيل الدخول</button>
-            <button type="button" class="btn btn-soft btn-sm" id="resetPasswordBtn">نسيت كلمة المرور؟</button>
             <div id="loginError" style="color:var(--danger);font-size:13.5px;min-height:20px;"></div>
             <div id="demoCredsNote" class="hidden" style="font-size:12.5px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;">
               <strong>وضع المعاينة المحلي:</strong> اسم المستخدم <code>admin</code> · كلمة المرور <code>Admin@1448</code>
@@ -1642,10 +1644,17 @@ table.admin-table td {
       if (openBtn) openBtn.addEventListener("click", () => { sb.classList.add("open"); bd.classList.add("open"); });
       if (closeBtn) closeBtn.addEventListener("click", close);
       if (bd) bd.addEventListener("click", close);
+      const tpb = document.getElementById("togglePassBtn");
+      const lp = document.getElementById("loginPassword");
+      if (tpb && lp) {
+        tpb.addEventListener("click", () => {
+          const show = lp.type === "password";
+          lp.type = show ? "text" : "password";
+          tpb.textContent = show ? "إخفاء" : "إظهار";
+        });
+      }
       document.querySelectorAll("[data-sb-tab]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll("[data-sb-tab]").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
           const target = document.getElementById(btn.dataset.sbTab);
           if (target) target.click();
           close();
