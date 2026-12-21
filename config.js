@@ -16,12 +16,12 @@ export const SITE_DEFAULTS = {
 };
 
 export const FIREBASE_CONFIG = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyC5OvoixrQmLp8jRsiycwfuT9uGnIApoZA",
+  authDomain: "shawahid-afif-1448.firebaseapp.com",
+  projectId: "shawahid-afif-1448",
+  storageBucket: "shawahid-afif-1448.firebasestorage.app",
+  messagingSenderId: "1080238557168",
+  appId: "1:1080238557168:web:c895bd215a5a3ae92c7f35"
 };
 
 export const CLOUDINARY_CONFIG = {
