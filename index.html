@@ -1367,7 +1367,44 @@ table.admin-table td {
   .top-qr-chip span { display: none; }
 }
 
-  </style>
+  
+/* === Security & UI/UX Audit Fixes === */
+.filter-grid {
+  grid-template-columns: minmax(220px, 1.8fr) repeat(3, minmax(165px, 1fr)) !important;
+  gap: 12px !important;
+}
+.filter-grid .field input,
+.filter-grid .field select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1100px) {
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 600px) {
+  .filter-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+#topQrThumb {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+#topQrThumb.is-ready {
+  opacity: 1;
+}
+#closeQrXBtn {
+  color: #132535 !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+}
+#modalExternalBtn[href="#"] {
+  display: none !important;
+}
+</style>
 </head>
 <body>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -1633,7 +1670,7 @@ table.admin-table td {
   </div>
 
   <script>
-// === config.js ===
+// === config.js (مضمّن للعمل المباشر على GitHub Pages — عند تعديل المفاتيح حدّث config.js و index.html و admin.html معاً) ===
 /**
  * ملف الإعدادات المركزي لمنصة شواهد التقويم 1448 هـ
  * -------------------------------------------------
@@ -3249,6 +3286,26 @@ function escapeHtml(str = "") {
     .replaceAll("'", "&#39;");
 }
 
+function safeExternalUrl(url = "") {
+  const s = String(url || "").trim();
+  if (!s) return "";
+  try {
+    const parsed = new URL(s, window.location.origin);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.href;
+    }
+  } catch {}
+  return "";
+}
+
+function csvSafeCell(value = "") {
+  let s = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = "'" + s;
+  }
+  return `"${s.replaceAll('"', '""')}"`;
+}
+
 function getDomain(id) {
   return DOMAINS.find((d) => d.id === id) || { name: "غير مصنف", shortName: "غير مصنف", color: "#5B6B7C", description: "" };
 }
@@ -3584,12 +3641,13 @@ function openPreviewModal(item) {
   const domain = getDomain(item.domainId);
   const section = getSection(item.sectionId);
   const fType = detectFileType(item.fileUrl, item.fileType);
-  const safeUrl = item.fileUrl || "#";
+  const safeUrl = safeExternalUrl(item.fileUrl) || "#";
 
   el("modalTitle").textContent = item.title;
   el("modalMeta").textContent = `${domain.name} · ${section.title}${item.indicator ? " · مؤشر " + item.indicator : ""}${item.semester ? " · " + item.semester : ""}${item.year ? " · " + item.year : ""}`;
   el("modalAuthor").textContent = `إعداد: ${item.author || "غير محدد"}${item.date ? " · " + item.date : ""}`;
   el("modalExternalBtn").href = safeUrl;
+  el("modalExternalBtn").style.display = safeUrl === "#" ? "none" : "inline-flex";
   el("modalExternalBtn").textContent = "فتح الرابط الأصلي";
 
   const body = el("modalBody");
@@ -3599,14 +3657,14 @@ function openPreviewModal(item) {
     if (fType === "image" && /\.(png|jpe?g|webp|gif)(\?|$)/i.test(safeUrl)) {
       previewHtml += `<img class="preview-img" src="${escapeHtml(safeUrl)}" alt="${escapeHtml(item.title)}">`;
     } else if (fType === "pdf" && (safeUrl.toLowerCase().includes(".pdf") || safeUrl.includes("res.cloudinary.com"))) {
-      previewHtml += `<iframe class="preview-frame" src="${escapeHtml(safeUrl)}" title="معاينة PDF"></iframe>`;
+      previewHtml += `<iframe class="preview-frame" src="${escapeHtml(safeUrl)}" title="معاينة PDF" sandbox="allow-scripts allow-same-origin allow-popups" referrerpolicy="no-referrer"></iframe>`;
     } else if (fType === "word" && /\.(doc|docx)(\?|$)/i.test(safeUrl)) {
-      previewHtml += `<iframe class="preview-frame" src="https://view.officeapps.live.com/op/embed.aspx?src=${encoded}" title="معاينة مستند Word"></iframe>`;
+      previewHtml += `<iframe class="preview-frame" src="https://view.officeapps.live.com/op/embed.aspx?src=${encoded}" title="معاينة مستند Word" sandbox="allow-scripts allow-same-origin allow-popups" referrerpolicy="no-referrer"></iframe>`;
     } else if (fType === "video" && /\.(mp4|webm|mov)(\?|$)/i.test(safeUrl)) {
       previewHtml += `<video class="preview-frame" controls src="${escapeHtml(safeUrl)}" style="background:#000;"></video>`;
     } else if (item.embedInPage && /^https?:\/\//i.test(safeUrl)) {
       const embedUrl = toEmbeddableUrl(safeUrl);
-      previewHtml += `<iframe class="preview-frame" src="${escapeHtml(embedUrl)}" title="${escapeHtml(item.title)}" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      previewHtml += `<iframe class="preview-frame" src="${escapeHtml(safeExternalUrl(embedUrl) || safeUrl)}" title="${escapeHtml(item.title)}" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         <p style="margin:8px 0 0;font-size:12px;color:var(--muted);text-align:center;">إن لم يظهر المحتوى بسبب قيود الموقع الخارجي، استخدم زر <b>«فتح الرابط الأصلي»</b> أو <b>«تحميل على الجهاز»</b>.</p>`;
     } else {
       previewHtml += `<div class="preview-link-box">
@@ -3626,12 +3684,14 @@ function closePreviewModal() {
 
 function exportCsv() {
   const headers = ["id", "title", "recordType", "role", "domainId", "sectionId", "indicator", "author", "fileType", "semester", "year", "date", "fileUrl", "description"];
-  const rows = allEvidences.map((item) => headers.map((h) => `"${String(item[h] ?? "").replaceAll('"', '""')}"`).join(","));
+  const rows = allEvidences.map((item) => headers.map((h) => csvSafeCell(item[h])).join(","));
   const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  const blobUrl = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.href = blobUrl;
   a.download = "afif-2nd-secondary-evidences.csv";
   a.click();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
 }
 
 function openSidebar() {
@@ -3925,11 +3985,12 @@ function printQrCard() {
   const qrUrl = getQrImageUrl(pageUrl, 500);
   const w = window.open("", "_blank");
   if (!w) return window.print();
+  w.opener = null;
   w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>باركود ${title}</title>
     <style>body{font-family:sans-serif;text-align:center;padding:48px 24px;color:#132535;}
     img{width:280px;height:280px;border:2px solid #E2EAEB;border-radius:16px;padding:12px;}
     h1{font-size:20px;margin:16px 0 8px;}p{color:#4A6070;font-size:14px;direction:ltr;}</style></head>
-    <body><h1>${title}</h1><p>امسح الباركود بكاميرا الجوال للدخول إلى المنصة</p><img src="${qrUrl}" alt="QR"><p>${escapeHtml(pageUrl)}</p>
+    <body><h1>${title}</h1><p>امسح الباركود بكاميرا الجوال للدخول إلى المنصة</p><img src="${escapeHtml(qrUrl)}" alt="QR"><p>${escapeHtml(pageUrl)}</p>
     <script>window.onload=()=>window.print();<\/script></body></html>`);
   w.document.close();
 }
@@ -3939,6 +4000,13 @@ function bindEvents() {
   el("closeSidebarBtn").addEventListener("click", closeSidebar);
   el("sidebarBackdrop").addEventListener("click", closeSidebar);
   el("printBtn").addEventListener("click", () => window.print());
+
+  const _thumb = el("topQrThumb");
+  if (_thumb) {
+    const _markReady = () => { if (_thumb.naturalWidth > 0) _thumb.classList.add("is-ready"); };
+    _thumb.addEventListener("load", _markReady);
+    _markReady();
+  }
   if (el("topQrChip")) el("topQrChip").addEventListener("click", openQrModal);
   if (el("openQrBtn")) el("openQrBtn").addEventListener("click", openQrModal);
   if (el("closeQrBtn")) el("closeQrBtn").addEventListener("click", closeQrModal);
