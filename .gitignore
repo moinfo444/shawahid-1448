@@ -1,6 +1,10 @@
-.DS_Store
-Thumbs.db
 node_modules/
 .env
-.env.local
+.env.*
+!.env.example
 *.log
+.DS_Store
+Thumbs.db
+backend/.agent-token
+dist/
+coverage/
